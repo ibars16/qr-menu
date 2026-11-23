@@ -59,6 +59,8 @@
     .logo { width: 40px; height: 40px; border-radius: 12px; background: var(--logo-bg); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; font-weight: 800; flex-shrink: 0; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 4px 14px -3px rgba(0,0,0,0.32); }
     .logo img { width: 100%; height: 100%; object-fit: cover; }
     .resto-name { font-family: var(--font-display, inherit); font-size: 16px; font-weight: 700; color: var(--fg); letter-spacing: -0.4px; }
+    /* Computers: logo only in the bar, the hero already shows the name big. */
+    @media (min-width: 768px) { .resto-name { display: none; } }
 
     /* ── Language / currency selectors — custom <details> dropdowns, not
        native <select>, so the trigger pill and the open menu can both be
