@@ -8,7 +8,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class HomeControllerTest extends WebTestCase
 {
@@ -252,7 +251,102 @@ final class HomeControllerTest extends WebTestCase
         self::assertCount(1, $page->filter('.footer a[href="/#precios"]'));
     }
 
-    public function testLoggedInOwnerSeesTheLandingPageWithALinkToThePanel(): void
+    // ── Logged in: "/" sends each user to their own panel (PanelRoute) ──
+
+    public function testLoggedInOwnerIsRedirectedToTheAdminPanel(): void
+    {
+        $owner = $this->user([User::ROLE_OWNER], $this->restaurant());
+        $this->client->loginUser($owner);
+
+        $this->client->request('GET', '/');
+        self::assertResponseRedirects('/admin');
+    }
+
+    public function testLoggedInStaffIsRedirectedToTheAdminPanel(): void
+    {
+        $staff = $this->user([User::ROLE_STAFF], $this->restaurant());
+        $this->client->loginUser($staff);
+
+        $this->client->request('GET', '/');
+        self::assertResponseRedirects('/admin');
+    }
+
+    public function testLoggedInResellerIsRedirectedToPartners(): void
+    {
+        $this->client->loginUser($this->user([User::ROLE_RESELLER]));
+
+        $this->client->request('GET', '/');
+        self::assertResponseRedirects('/partners');
+    }
+
+    public function testLoggedInSuperAdminIsRedirectedToPlatform(): void
+    {
+        $this->client->loginUser($this->user([User::ROLE_SUPER_ADMIN]));
+
+        $this->client->request('GET', '/');
+        self::assertResponseRedirects('/platform');
+    }
+
+    /** Same order as the login (SubscriptionGate): super-admin before reseller. */
+    public function testSuperAdminWhoIsAlsoAResellerGoesToPlatform(): void
+    {
+        $this->client->loginUser($this->user([User::ROLE_SUPER_ADMIN, User::ROLE_RESELLER]));
+
+        $this->client->request('GET', '/');
+        self::assertResponseRedirects('/platform');
+    }
+
+    public function testSuperAdminEnteredAsARestaurantIsRedirectedToTheAdminPanel(): void
+    {
+        $owner = $this->user([User::ROLE_OWNER], $this->restaurant());
+        $this->client->loginUser($this->user([User::ROLE_SUPER_ADMIN]));
+        $this->client->request('GET', '/admin/menu?_switch_user=' . urlencode($owner->getEmail()));
+        $this->client->followRedirect();
+        self::assertResponseIsSuccessful();
+
+        $this->client->request('GET', '/');
+        self::assertResponseRedirects('/admin');
+    }
+
+    /** Only "/" exactly: About, the legal pages and the public menu still show logged in. */
+    public function testLoggedInOwnerStillSeesAboutLegalAndThePublicMenu(): void
+    {
+        $restaurant = $this->restaurant();
+        $this->client->loginUser($this->user([User::ROLE_OWNER], $restaurant));
+
+        $page = $this->client->request('GET', '/sobre-nosotros');
+        self::assertResponseIsSuccessful();
+        // One "Ir al panel", in the CTA's place (long label on desktop, short on mobile).
+        self::assertCount(1, $page->filter('nav.nav a[href="/admin/menu"]'));
+        self::assertSame('nav-cta', $page->filter('nav.nav a[href="/admin/menu"]')->attr('class'));
+        self::assertCount(0, $page->filter('a[href="/admin/login"]'));
+
+        $this->client->request('GET', '/aviso-legal');
+        self::assertResponseIsSuccessful();
+
+        $this->client->request('GET', '/r/' . $restaurant->getSlug() . '?lang=es');
+        self::assertResponseIsSuccessful();
+    }
+
+    /** @var list<array{class-string, int}> Removed in tearDown(), users before their restaurants. */
+    private array $toRemove = [];
+
+    protected function tearDown(): void
+    {
+        if ($this->toRemove) {
+            $this->em->clear();
+            foreach ($this->toRemove as [$class, $id]) {
+                $entity = $this->em->find($class, $id);
+                if ($entity) {
+                    $this->em->remove($entity);
+                }
+            }
+            $this->em->flush();
+        }
+        parent::tearDown();
+    }
+
+    private function restaurant(): Restaurant
     {
         $restaurant = new Restaurant();
         $restaurant->setName('Home Test Restaurant');
@@ -261,32 +355,25 @@ final class HomeControllerTest extends WebTestCase
         $restaurant->setCurrency('EUR');
         $restaurant->setDefaultLanguage('es');
         $this->em->persist($restaurant);
-
-        $owner = new User();
-        $owner->setEmail('home-test-' . uniqid() . '@example.test');
-        $owner->setPassword(static::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword($owner, 'irrelevant-password-1'));
-        $owner->setRoles([User::ROLE_OWNER]);
-        $owner->setRestaurant($restaurant);
-        $this->em->persist($owner);
-
         $this->em->flush();
+        // Pushed at the end: users (added to the front) go first.
+        $this->toRemove[] = [Restaurant::class, $restaurant->getId()];
 
-        $this->client->loginUser($owner);
-        $page = $this->client->request('GET', '/');
+        return $restaurant;
+    }
 
-        self::assertResponseIsSuccessful();
-        // One "Ir al panel", in the CTA's place (long label on desktop, short on mobile).
-        self::assertCount(1, $page->filter('nav.nav a[href="/admin/menu"]'));
-        self::assertSame('nav-cta', $page->filter('nav.nav a[href="/admin/menu"]')->attr('class'));
-        self::assertSame('Go to dashboard', $page->filter('nav.nav a[href="/admin/menu"] .nav-label-long')->text());   // BrowserKit's default Accept-Language: en
-        self::assertSame('Dashboard', $page->filter('nav.nav a[href="/admin/menu"] .nav-label-short')->text());
-        self::assertCount(0, $page->filter('.nav-mobile-panel a[href="/admin/login"]'));
-        self::assertCount(1, $page->filter('.footer a[href="/admin/menu"]'));
-        self::assertCount(0, $page->filter('a[href="/admin/login"]'));
-        self::assertCount(0, $page->filter('nav.nav a[href="/register"]'));
-
-        $this->em->remove($owner);
-        $this->em->remove($restaurant);
+    /** @param list<string> $roles */
+    private function user(array $roles, ?Restaurant $restaurant = null): User
+    {
+        $user = new User();
+        $user->setEmail('home-test-' . uniqid() . '@example.test');
+        $user->setPassword('unused-in-tests');
+        $user->setRoles($roles);
+        $user->setRestaurant($restaurant);
+        $this->em->persist($user);
         $this->em->flush();
+        array_unshift($this->toRemove, [User::class, $user->getId()]);
+
+        return $user;
     }
 }

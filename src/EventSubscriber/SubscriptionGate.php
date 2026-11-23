@@ -4,6 +4,7 @@ namespace App\EventSubscriber;
 
 use App\Entity\Restaurant;
 use App\Entity\User;
+use App\Security\PanelRoute;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -55,13 +56,10 @@ class SubscriptionGate implements EventSubscriberInterface
             return;
         }
 
-        if (in_array(User::ROLE_SUPER_ADMIN, $user->getRoles(), true)) {
-            $event->setResponse(new RedirectResponse($this->urlGenerator->generate('platform_index')));
-            return;
-        }
-
-        if (in_array(User::ROLE_RESELLER, $user->getRoles(), true)) {
-            $event->setResponse(new RedirectResponse($this->urlGenerator->generate('partners_index')));
+        // Super-admin → /platform, reseller → /partners (PanelRoute, shared with the home page).
+        $panel = PanelRoute::for($user);
+        if ($panel !== PanelRoute::ADMIN) {
+            $event->setResponse(new RedirectResponse($this->urlGenerator->generate($panel)));
             return;
         }
 
