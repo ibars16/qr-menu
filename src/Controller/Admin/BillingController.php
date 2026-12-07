@@ -31,6 +31,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 #[Route('/admin/billing', name: 'admin_billing_')]
 class BillingController extends AbstractController
 {
+    /** The last Checkout session already thanked for (return()). */
+    private const THANKED_CHECKOUT = 'billing_thanked_checkout';
+
     public function __construct(
         private readonly StripeBilling $billing,
         private readonly LoggerInterface $logger,
@@ -170,7 +173,15 @@ class BillingController extends AbstractController
         $sessionId = $request->query->get('session_id');
         if (is_string($sessionId) && str_starts_with($sessionId, 'cs_')) {
             try {
-                $this->billing->syncCheckoutSession($sessionId, $this->restaurant());
+                $completed = $this->billing->syncCheckoutSession($sessionId, $this->restaurant());
+                // "¡Pago completado!" once per checkout: Stripe confirmed the
+                // session (never the URL alone); coming back to this address
+                // (history, reload) doesn't show it again.
+                $session = $request->getSession();
+                if ($completed && $session->get(self::THANKED_CHECKOUT) !== $sessionId) {
+                    $session->set(self::THANKED_CHECKOUT, $sessionId);
+                    $this->addFlash('success_dismissible', $this->translator->trans('billing.paid_notice', [], 'admin_base'));
+                }
             } catch (\Throwable $e) {
                 // The webhook will apply it anyway; just don't block the owner.
                 $this->logger->error('Stripe checkout return sync failed', ['exception' => $e]);

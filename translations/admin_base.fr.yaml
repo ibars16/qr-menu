@@ -81,6 +81,7 @@ billing:
     go_to_payment: "Passer au paiement"
     inc_ai_photos: "Photos IA de vos plats"
     close_aria: "Fermer"
+    paid_notice: "Paiement effectué ! Votre formule est désormais active. Merci."
     staff_expired: "Demandez au propriétaire de renouveler l'abonnement"
     error: "Impossible de se connecter à Stripe. Veuillez réessayer."
     checkout_no_charge_until: "Aucun prélèvement avant le %date%"

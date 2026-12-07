@@ -81,6 +81,7 @@ billing:
     go_to_payment: "Go to payment"
     inc_ai_photos: "AI photos of your dishes"
     close_aria: "Close"
+    paid_notice: "Payment complete! Your plan is now active. Thank you."
     staff_expired: "Ask the owner to renew the subscription"
     error: "Could not connect to Stripe. Please try again."
     checkout_no_charge_until: "No charge until %date%"

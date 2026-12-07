@@ -25,3 +25,12 @@
            not a rejection — amber, not red, so it doesn't read as something
            broken. */
         .flash-warning { background: rgba(193,150,14,0.15); border: 1px solid rgba(193,150,14,0.3); color: var(--warn-fg); }
+        /* The ✕ of a dismissible flash: the flash's own text colour (AA there), 44px target. */
+        .flash-dismissible { padding-inline-end: 4px; }
+        .flash-dismissible .flash-text { flex: 1; min-width: 0; }
+        .flash-close {
+            flex-shrink: 0; width: 44px; height: 44px; margin-block: -10px; display: inline-flex; align-items: center; justify-content: center;
+            background: none; border: none; border-radius: 8px; color: inherit; font-size: 16px; cursor: pointer;
+        }
+        .flash-close:hover { background: rgba(127,127,127,0.12); }
+        .flash-close:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }

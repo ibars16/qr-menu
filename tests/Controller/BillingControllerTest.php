@@ -291,6 +291,161 @@ final class BillingControllerTest extends WebTestCase
     }
 
 
+    // ── "¡Pago completado!" on the return from Checkout ──────────────────
+
+    private const PAID_NOTICE = '¡Pago completado! Tu plan ya está activo. Gracias.';
+
+    /** A Checkout session "in Stripe" for this restaurant (or another one's id). */
+    private function checkoutSession(string $id, string $status = 'complete', string $paymentStatus = 'paid', ?int $restaurantId = null, ?string $invoice = null): void
+    {
+        $restaurantId ??= $this->restaurant->getId();
+        FakeStripeGateway::subscription('sub_' . $id, $restaurantId, 'price_test_monthly', 'cus_' . $id);
+        FakeStripeGateway::$objects[$id] = [
+            'id' => $id, 'mode' => 'subscription', 'subscription' => 'sub_' . $id,
+            'client_reference_id' => (string) $restaurantId,
+            'status' => $status, 'payment_status' => $paymentStatus, 'invoice' => $invoice,
+        ];
+    }
+
+    public function testPaidCheckoutShowsTheNoticeOnceOnTheMenuWithAClose(): void
+    {
+        $this->checkoutSession('cs_paid');
+        $this->client->loginUser($this->owner);
+
+        $this->client->request('GET', '/admin/billing/return?session_id=cs_paid');
+        self::assertResponseRedirects('/admin/menu');
+        $this->client->followRedirect();
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextSame('.flash-success.flash-dismissible .flash-text', self::PAID_NOTICE);
+        self::assertSelectorExists('.flash-dismissible button.flash-close[aria-label="Cerrar"]');
+
+        // Reload: gone.
+        $this->client->request('GET', '/admin/menu');
+        self::assertSelectorNotExists('.flash-dismissible');
+
+        // The return address again (history, reload): not again.
+        $this->client->request('GET', '/admin/billing/return?session_id=cs_paid');
+        $this->client->followRedirect();
+        self::assertSelectorNotExists('.flash-dismissible');
+    }
+
+    /** Subscribing during the free trial: nothing to pay yet, the plan is active all the same. */
+    public function testTrialCheckoutWithNothingToPayYetAlsoShowsTheNotice(): void
+    {
+        $this->checkoutSession('cs_trial', 'complete', 'no_payment_required');
+        $this->client->loginUser($this->owner);
+
+        $this->client->request('GET', '/admin/billing/return?session_id=cs_trial');
+        $this->client->followRedirect();
+        self::assertSelectorTextSame('.flash-dismissible .flash-text', self::PAID_NOTICE);
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function unfinishedSessions(): iterable
+    {
+        yield 'still open' => ['open', 'unpaid'];
+        yield 'expired' => ['expired', 'unpaid'];
+        yield 'complete, payment pending' => ['complete', 'unpaid'];
+    }
+
+    #[DataProvider('unfinishedSessions')]
+    public function testUnfinishedCheckoutShowsNoNotice(string $status, string $paymentStatus): void
+    {
+        $this->checkoutSession('cs_unfinished', $status, $paymentStatus);
+        $this->client->loginUser($this->owner);
+
+        $this->client->request('GET', '/admin/billing/return?session_id=cs_unfinished');
+        self::assertResponseRedirects('/admin/menu');
+        $this->client->followRedirect();
+        self::assertSelectorNotExists('.flash-dismissible');
+    }
+
+    /** The URL alone proves nothing: an invented or missing session id, or "?success=1". */
+    public function testAHandWrittenReturnUrlShowsNoNotice(): void
+    {
+        $this->client->loginUser($this->owner);
+
+        foreach (['/admin/billing/return?session_id=cs_made_up', '/admin/billing/return', '/admin/billing/return?success=1', '/admin/menu?success=1'] as $url) {
+            $this->client->request('GET', $url);
+            if ($this->client->getResponse()->isRedirect()) {
+                $this->client->followRedirect();
+            }
+            self::assertResponseIsSuccessful();
+            self::assertSelectorNotExists('.flash-dismissible', $url);
+        }
+    }
+
+    /** Cancelling on Stripe comes back to the cancel_url, the plain menu: no notice. */
+    public function testCancelledCheckoutComesBackToTheMenuWithoutNotice(): void
+    {
+        $this->client->loginUser($this->owner);
+        $token = $this->checkoutToken($this->client->request('GET', '/admin/menu'));
+        $this->client->request('POST', '/admin/billing/checkout', ['_token' => $token, 'plan' => 'monthly']);
+
+        $cancelUrl = FakeStripeGateway::$checkoutParams[0]['cancel_url'];
+        self::assertSame('/admin/menu', parse_url($cancelUrl, PHP_URL_PATH));
+        $this->client->request('GET', $cancelUrl);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('.flash-dismissible');
+    }
+
+    public function testAnotherRestaurantsPaidSessionShowsNoNotice(): void
+    {
+        $other = new Restaurant();
+        $other->setName('Other Billing Restaurant');
+        $other->setSlug('billing-other-' . uniqid());
+        $this->em->persist($other);
+        $this->em->flush();
+        $otherId = $other->getId();
+
+        try {
+            $this->checkoutSession('cs_other', restaurantId: $otherId);
+            $this->client->loginUser($this->owner);
+
+            $this->client->request('GET', '/admin/billing/return?session_id=cs_other');
+            $this->client->followRedirect();
+            self::assertSelectorNotExists('.flash-dismissible');
+            self::assertNull($this->managed()->getStripeSubscriptionId());
+        } finally {
+            $this->em->clear();
+            $this->em->remove($this->em->find(Restaurant::class, $otherId));
+            $this->em->flush();
+        }
+    }
+
+    public function testStripeDownOnReturnShowsNoNoticeAndDoesNotBlock(): void
+    {
+        $this->checkoutSession('cs_down');
+        FakeStripeGateway::$retrieveFailure = new \RuntimeException('Stripe unreachable');
+        $this->client->loginUser($this->owner);
+
+        $this->client->request('GET', '/admin/billing/return?session_id=cs_down');
+        self::assertResponseRedirects('/admin/menu');
+        $this->client->followRedirect();
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('.flash-dismissible');
+    }
+
+    /**
+     * Expired owner paying: the return applies the paid invoice itself, so
+     * they land on the menu (not the "expired" page) before any webhook.
+     */
+    public function testExpiredOwnerIsNotBlockedWhenTheWebhookHasNotArrivedYet(): void
+    {
+        $this->expire();
+        $periodEnd = (new \DateTimeImmutable('+1 month'))->getTimestamp();
+        FakeStripeGateway::invoice('in_paid', 'sub_cs_late', $periodEnd, 3999, time());
+        $this->checkoutSession('cs_late', invoice: 'in_paid');
+        $this->client->loginUser($this->owner);
+
+        $this->client->request('GET', '/admin/billing/return?session_id=cs_late');
+        self::assertResponseRedirects('/admin/menu');
+        $this->client->followRedirect();
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextSame('.flash-dismissible .flash-text', self::PAID_NOTICE);
+        self::assertFalse($this->managed()->isExpired());
+    }
+
     public function testReturnFromPortalSyncsCancelRightAway(): void
     {
         $this->linkSubscription();

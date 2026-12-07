@@ -81,6 +81,7 @@ billing:
     go_to_payment: "Ir para o pagamento"
     inc_ai_photos: "Fotos dos seus pratos com IA"
     close_aria: "Fechar"
+    paid_notice: "Pagamento concluído! O seu plano já está ativo. Obrigado."
     staff_expired: "Peça ao proprietário que renove a subscrição"
     error: "Não foi possível ligar ao Stripe. Tente novamente."
     checkout_no_charge_until: "Sem cobrança até %date%"

@@ -771,8 +771,13 @@ class StripeBilling
      *        return), the session must belong to it — anything else is ignored.
      * @param string|null $account The connected account the event came from;
      *        on the owner's own return, the restaurant's.
+     *
+     * @return bool Whether Stripe says this session is a finished checkout
+     *        (status complete, paid or with nothing to pay yet: a trial) and
+     *        it was applied to the customer — the "¡Pago completado!" notice
+     *        on the owner's return. Never trusts the URL: only Stripe's session.
      */
-    public function syncCheckoutSession(string $sessionId, Restaurant|Reseller|null $expected = null, ?string $account = null): void
+    public function syncCheckoutSession(string $sessionId, Restaurant|Reseller|null $expected = null, ?string $account = null): bool
     {
         if ($expected !== null && $account === null) {
             $account = self::accountOf($expected);
@@ -780,7 +785,7 @@ class StripeBilling
         $gateway = $this->gateway->forAccount($account);
         $session = $gateway->retrieveCheckoutSession($sessionId);
         if (($session['mode'] ?? null) !== 'subscription' || !is_string($session['subscription'] ?? null)) {
-            return;
+            return false;
         }
 
         $reference = (string) ($session['client_reference_id'] ?? '');
@@ -788,12 +793,12 @@ class StripeBilling
             ? $this->em->find(Reseller::class, (int) substr($reference, strlen(self::RESELLER_REFERENCE)))
             : $this->em->find(Restaurant::class, (int) $reference);
         if ($restaurant === null || ($expected !== null && $restaurant !== $expected) || !self::belongsTo($restaurant, $account)) {
-            return;
+            return false;
         }
 
         $subscription = $gateway->retrieveSubscription($session['subscription']);
         if (self::endedElsewhere($restaurant, $subscription)) {
-            return;
+            return false;
         }
         $this->link($restaurant, $subscription, $account);
         if (($plan = $this->planFor($subscription, $account !== null)) !== null) {
@@ -804,6 +809,9 @@ class StripeBilling
         if (is_string($session['invoice'] ?? null)) {
             $this->syncInvoice($session['invoice'], $account);
         }
+
+        return ($session['status'] ?? null) === 'complete'
+            && in_array($session['payment_status'] ?? null, ['paid', 'no_payment_required'], true);
     }
 
     /** invoice.paid: moves paidUntil to the end of the paid period. */

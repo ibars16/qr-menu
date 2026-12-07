@@ -81,6 +81,7 @@ billing:
     go_to_payment: "Zur Zahlung"
     inc_ai_photos: "KI-Fotos Ihrer Gerichte"
     close_aria: "Schließen"
+    paid_notice: "Zahlung abgeschlossen! Ihr Tarif ist jetzt aktiv. Vielen Dank."
     staff_expired: "Bitten Sie den Inhaber, das Abonnement zu verlängern"
     error: "Verbindung zu Stripe fehlgeschlagen. Bitte versuchen Sie es erneut."
     checkout_no_charge_until: "Keine Abbuchung bis zum %date%"
