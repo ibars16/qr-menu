@@ -3,6 +3,7 @@ twig:
     globals:
         brand_name: '%app.brand_name%'
         brand_domain: '%app.brand_domain%'
+        demo_menu_slug: '%app.demo_menu_slug%'
         billing_prices: '%app.billing_prices%'
         reseller_prices: '%app.reseller_prices%'
         reseller_included_restaurants: '%app.reseller_included_restaurants%'

@@ -540,8 +540,10 @@
                         </div>
                     </div>
                 </figure>
+                {# Slug in config/services.yaml (app.demo_menu_slug, DEMO_MENU_SLUG); empty hides the card. #}
+                {% if demo_menu_slug %}
                 <div class="hero-demo-link">
-                    <a class="demo-card" href="{{ path('menu_show', {slug: 'david-test'}) }}" target="_blank" rel="noopener">
+                    <a class="demo-card" href="{{ path('menu_show', {slug: demo_menu_slug}) }}" target="_blank" rel="noopener">
                         <span class="demo-card-qr" aria-hidden="true"><i class="ti ti-qrcode"></i></span>
                         <span class="demo-card-body">
                             <span class="demo-card-eyebrow"><span class="demo-card-dot" aria-hidden="true"></span>{{ 'demo.eyebrow'|trans({}, 'public_site', locale) }}</span>
@@ -551,6 +553,7 @@
                         <span class="demo-card-go" aria-hidden="true"><i class="ti ti-arrow-right"></i></span>
                     </a>
                 </div>
+                {% endif %}
             </div>
         </div>
     </section>

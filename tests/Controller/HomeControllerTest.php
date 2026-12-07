@@ -217,8 +217,21 @@ final class HomeControllerTest extends WebTestCase
         self::assertSame($t('mockup.waiter_answer'), $phone->filter('.float-a')->text());
         self::assertSame($t('features.smart_waiter.title'), trim($phone->filter('.float-chat-card .float-label')->text()));
 
-        // "Ver una carta real" stays right under the phone.
-        self::assertCount(1, $page->filter('.hero-visual > figure.device-stage + .hero-demo-link a[href="/r/david-test"]'));
+        // "Ver una carta real" stays right under the phone, to the configured slug.
+        $slug = static::getContainer()->getParameter('app.demo_menu_slug');
+        self::assertNotSame('', $slug);
+        self::assertCount(1, $page->filter('.hero-visual > figure.device-stage + .hero-demo-link a[href="/r/' . $slug . '"]'));
+    }
+
+    /** DEMO_MENU_SLUG empty (app.demo_menu_slug = ''): no "Ver una carta real" card at all. */
+    public function testEmptyDemoMenuSlugHidesTheDemoCard(): void
+    {
+        static::getContainer()->get('twig')->addGlobal('demo_menu_slug', '');
+
+        $crawler = $this->client->request('GET', '/?lang=es');
+        self::assertResponseIsSuccessful();
+        self::assertCount(0, $crawler->filter('.hero-demo-link'));
+        self::assertCount(0, $crawler->filter('a.demo-card'));
     }
 
     /** The phone follows the site theme: maison when light, "Clásico oscuro" when dark. */
