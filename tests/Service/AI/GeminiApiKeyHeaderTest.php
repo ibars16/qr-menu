@@ -4,6 +4,7 @@ namespace App\Tests\Service\AI;
 
 use App\Service\AI\Adapter\GeminiAdapter;
 use App\Service\AI\Adapter\GeminiVisionAdapter;
+use App\Service\AI\AIProviderFactory;
 use App\Service\AI\AIRequest;
 use App\Service\AI\ChatMessage;
 use App\Service\Classification\GeminiClassifierProvider;
@@ -29,9 +30,9 @@ final class GeminiApiKeyHeaderTest extends TestCase
             ->complete(new AIRequest(systemPrompt: 'sys', messages: [new ChatMessage('user', 'hola')], maxTokens: 50, temperature: 0.1))];
         yield 'GeminiVisionAdapter (menu import)' => [static fn (MockHttpClient $http) => (new GeminiVisionAdapter($http, 'gemini-flash-lite', 'gemini-flash-lite-latest', self::KEY))
             ->analyzeMenuPage('fake-image-bytes', 'image/png', 'extract')];
-        yield 'GeminiIngredientTranslator' => [static fn (MockHttpClient $http) => (new GeminiIngredientTranslator($http, self::KEY))
+        yield 'GeminiIngredientTranslator' => [static fn (MockHttpClient $http) => (new GeminiIngredientTranslator($http, self::KEY, new AIProviderFactory($http, dirname(__DIR__, 3))))
             ->translate([1 => 'Tomate'], 'it')];
-        yield 'GeminiClassifierProvider' => [static fn (MockHttpClient $http) => (new GeminiClassifierProvider($http, self::KEY))
+        yield 'GeminiClassifierProvider' => [static fn (MockHttpClient $http) => (new GeminiClassifierProvider($http, self::KEY, new AIProviderFactory($http, dirname(__DIR__, 3))))
             ->classify([1 => 'Tomate'], 'classify', ['vegan'])];
     }
 

@@ -2,26 +2,27 @@
 
 namespace App\Service;
 
+use App\Service\AI\AIProviderFactory;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
  * Translates Global Ingredient Library names via Google Gemini.
  *
- * Uses gemini-flash-lite-latest — Google's floating alias for its current
- * lightweight free-tier model — and sends a batch of names for a given
+ * Uses the model of the gemini-flash-lite entry in config/ai_providers.yaml
+ * (the only place it is written) and sends a batch of names for a given
  * locale in a single API call to minimise cost. Only ever invoked from
  * GlobalIngredientTranslationBackfiller during import — never on a request
- * path. A dated snapshot (gemini-2.0-flash-lite) was used here previously;
- * Google zeroed that generation's free-tier quota on this project, so this
- * now tracks the same self-updating alias config/ai_providers.yaml uses.
+ * path.
  */
 final class GeminiIngredientTranslator implements IngredientTranslatorInterface
 {
-    private const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent';
+    private const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent';
+    private const PROVIDER_ID = 'gemini-flash-lite';
 
     public function __construct(
         private readonly HttpClientInterface $httpClient,
         private readonly string             $geminiApiKey,
+        private readonly AIProviderFactory  $providerFactory,
     ) {}
 
     public function translate(array $names, string $targetLocale): array
@@ -42,7 +43,7 @@ final class GeminiIngredientTranslator implements IngredientTranslatorInterface
             . 'Do not add explanations or markdown.'
             . "\n\nNames: {$list}";
 
-        $response = $this->httpClient->request('POST', self::ENDPOINT, [
+        $response = $this->httpClient->request('POST', sprintf(self::ENDPOINT, $this->providerFactory->getModel(self::PROVIDER_ID)), [
             'headers' => ['Content-Type' => 'application/json', 'x-goog-api-key' => $this->geminiApiKey],
             'json'    => [
                 'contents' => [

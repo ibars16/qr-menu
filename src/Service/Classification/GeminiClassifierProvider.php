@@ -2,6 +2,7 @@
 
 namespace App\Service\Classification;
 
+use App\Service\AI\AIProviderFactory;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
@@ -13,19 +14,18 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  * label" safety gate; this class additionally instructs the model itself
  * to prefer leaving an item unlabeled over guessing.
  *
- * Uses gemini-flash-lite-latest, Google's floating alias for its current
- * lightweight free-tier model. A dated snapshot (gemini-2.0-flash-lite) was
- * used here previously; Google zeroed that generation's free-tier quota on
- * this project, so this now tracks the same self-updating alias
- * config/ai_providers.yaml uses for Smart Waiter, for the same reason.
+ * Uses the model of the gemini-flash-lite entry in config/ai_providers.yaml
+ * (the only place it is written).
  */
 final class GeminiClassifierProvider implements AiClassifierProviderInterface
 {
-    private const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent';
+    private const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent';
+    private const PROVIDER_ID = 'gemini-flash-lite';
 
     public function __construct(
         private readonly HttpClientInterface $httpClient,
         private readonly string $geminiApiKey,
+        private readonly AIProviderFactory $providerFactory,
     ) {}
 
     public function classify(array $items, string $instructions, array $labelVocabulary): array
@@ -36,7 +36,7 @@ final class GeminiClassifierProvider implements AiClassifierProviderInterface
 
         $prompt = $this->buildPrompt($items, $instructions, $labelVocabulary);
 
-        $response = $this->httpClient->request('POST', self::ENDPOINT, [
+        $response = $this->httpClient->request('POST', sprintf(self::ENDPOINT, $this->providerFactory->getModel(self::PROVIDER_ID)), [
             'headers' => ['Content-Type' => 'application/json', 'x-goog-api-key' => $this->geminiApiKey],
             'json'    => [
                 'contents' => [

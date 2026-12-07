@@ -67,7 +67,7 @@ final class SmartWaiterProviderOrderTest extends TestCase
             [self::OPENAI, self::GEMINI, self::GROQ],
             $this->routeHosts('simple', ['no-existe', 'gemini-flash', 'openrouter-free', 'openai-mini']),
         );
-        self::assertSame(['gemini-flash-lite-latest'], array_values(array_unique(array_column(
+        self::assertSame(['gemini-3.5-flash-lite'], array_values(array_unique(array_column(
             array_filter($this->requests, static fn (array $r) => $r['host'] === self::GEMINI),
             'model',
         ))), 'gemini-flash is never asked');

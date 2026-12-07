@@ -29,7 +29,7 @@ final class SmartWaiterAskModelsTest extends TestCase
     use SmartWaiterFakeAiTrait;
 
     private const FLASH = self::GEMINI . '/gemini-flash-latest';
-    private const FLASH_LITE = self::GEMINI . '/gemini-flash-lite-latest';
+    private const FLASH_LITE = self::GEMINI . '/gemini-3.5-flash-lite';
 
     private string $dir;
     private MockClock $clock;
@@ -133,7 +133,7 @@ final class SmartWaiterAskModelsTest extends TestCase
             ['A', '¿Qué entrantes hay?', 'es', 'Groq 1', '', 'Flash 1', '', 'Lite 1', ''],
             ['B', 'Is there fish?', 'en', 'Groq 2', '', 'Flash 2', '', 'Lite 2', ''],
         ], $this->outputRows());
-        self::assertSame(['openai/gpt-oss-120b', 'gemini-flash-latest', 'gemini-flash-lite-latest', 'openai/gpt-oss-120b', 'gemini-flash-latest', 'gemini-flash-lite-latest'], array_column($this->requests, 'model'));
+        self::assertSame(['openai/gpt-oss-120b', 'gemini-flash-latest', 'gemini-3.5-flash-lite', 'openai/gpt-oss-120b', 'gemini-flash-latest', 'gemini-3.5-flash-lite'], array_column($this->requests, 'model'));
         self::assertSame([], $this->chatRequests, 'no HTTP to the chat');
     }
 
@@ -150,7 +150,7 @@ final class SmartWaiterAskModelsTest extends TestCase
         self::assertSame('Te recomiendo las croquetas.', $rows[1][3]);
         self::assertSame('Quizá el pulpo.', $rows[3][3]);
         self::assertStringNotContainsString('DISH', file_get_contents($this->dir . '/out.csv'));
-        self::assertSame([['user', '¿Qué me recomiendas?'], ['model', 'Te recomiendo las croquetas.'], ['user', '¿Algo más?']], $this->sentTurns($this->requestsTo('gemini-flash-lite-latest')[1]));
+        self::assertSame([['user', '¿Qué me recomiendas?'], ['model', 'Te recomiendo las croquetas.'], ['user', '¿Algo más?']], $this->sentTurns($this->requestsTo('gemini-3.5-flash-lite')[1]));
     }
 
     public function testNoFallbackAFailingModelOnlyFillsItsOwnErrorColumn(): void
@@ -177,7 +177,7 @@ final class SmartWaiterAskModelsTest extends TestCase
         $this->runCommand("conversacion;pregunta\nA;Soy alérgico al pan\nA;¿Y qué me recomiendas?\nE;¿Hay algo picante?\n", ['--modelos' => 'groq-llama,gemini-flash-lite']);
 
         $groq = $this->requestsTo('openai/gpt-oss-120b');
-        $lite = $this->requestsTo('gemini-flash-lite-latest');
+        $lite = $this->requestsTo('gemini-3.5-flash-lite');
         self::assertSame([['user', 'Soy alérgico al pan'], ['assistant', 'Groq A1'], ['user', '¿Y qué me recomiendas?']], $this->sentTurns($groq[1]), 'only Groq\'s own reply');
         self::assertSame([['user', 'Soy alérgico al pan'], ['model', 'Lite A1'], ['user', '¿Y qué me recomiendas?']], $this->sentTurns($lite[1]), 'only Gemini\'s own reply');
         self::assertSame([['user', '¿Hay algo picante?']], $this->sentTurns($groq[2]), 'E: a new conversation');
@@ -194,7 +194,7 @@ final class SmartWaiterAskModelsTest extends TestCase
         $chat = $this->service();
         $conversationId = $chat->reply($this->theRestaurant, 'es', 'EUR', null, $questions[0])['conversationId'];
         $chat->reply($this->theRestaurant, 'es', 'EUR', $conversationId, $questions[1]);
-        $chatSecond = $this->requestsTo('gemini-flash-lite-latest')[1];
+        $chatSecond = $this->requestsTo('gemini-3.5-flash-lite')[1];
 
         // The comparison, same questions, same replies.
         $this->requests = [];
@@ -249,8 +249,8 @@ final class SmartWaiterAskModelsTest extends TestCase
         self::assertSame(['Lite 1', ''], [$rows[1][5], $rows[1][6]]);
         self::assertSame(['Groq 2', ''], [$rows[2][3], $rows[2][4]]);
 
-        self::assertSame(['openai/gpt-oss-120b', 'gemini-flash-lite-latest', 'openai/gpt-oss-120b', 'gemini-flash-lite-latest'], array_column($this->detections, 'model'), 'one detection per model and question, by that model');
-        self::assertSame(['gemini-flash-lite-latest', 'openai/gpt-oss-120b', 'gemini-flash-lite-latest'], array_column($this->requests, 'model'), 'no answer without a detection');
+        self::assertSame(['openai/gpt-oss-120b', 'gemini-3.5-flash-lite', 'openai/gpt-oss-120b', 'gemini-3.5-flash-lite'], array_column($this->detections, 'model'), 'one detection per model and question, by that model');
+        self::assertSame(['gemini-3.5-flash-lite', 'openai/gpt-oss-120b', 'gemini-3.5-flash-lite'], array_column($this->requests, 'model'), 'no answer without a detection');
 
         $groqSecond = json_decode($this->sentTurns($this->detections[2])[0][1], true);
         self::assertSame(['Soy celíaco', '¿Algo picante?'], $groqSecond['customer_messages'], 'like the chat: the failed one is detected again');

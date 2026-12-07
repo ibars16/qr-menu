@@ -173,6 +173,27 @@ final class AIProviderFactory
         return null;
     }
 
+    /**
+     * The `model` config/ai_providers.yaml gives the provider with this id,
+     * whether or not it is enabled or has a key — for a service that calls
+     * that model on its own (GeminiIngredientTranslator,
+     * GeminiClassifierProvider), so the model is written in one place only.
+     *
+     * @throws \RuntimeException if no provider has that id
+     */
+    public function getModel(string $id): string
+    {
+        foreach ($this->loadConfig() as $entries) {
+            foreach ($entries as $entry) {
+                if ($entry['id'] === $id) {
+                    return $entry['model'];
+                }
+            }
+        }
+
+        throw new \RuntimeException(sprintf('No provider "%s" in config/ai_providers.yaml', $id));
+    }
+
     /** manual_only: true — only manual console tools may use it, asking by its id; never the chat, translations or menu photos. */
     private static function isManualOnly(array $entry): bool
     {

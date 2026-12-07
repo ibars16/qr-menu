@@ -210,7 +210,7 @@ final class SmartWaiterChatTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertCount(1, $this->requests);
-        self::assertStringContainsString('/models/gemini-flash-lite-latest:generateContent', $this->requests[0]['url'], 'the usual order: Gemini flash-lite first');
+        self::assertStringContainsString('/models/gemini-3.5-flash-lite:generateContent', $this->requests[0]['url'], 'the usual order: Gemini flash-lite first');
     }
 
     public function testAMenuWithASetMenuIsAnswered(): void
