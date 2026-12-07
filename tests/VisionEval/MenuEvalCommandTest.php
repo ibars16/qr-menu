@@ -51,6 +51,20 @@ final class MenuEvalCommandTest extends TestCase
         );
     }
 
+    /**
+     * 2 pages, "(Alérgenos: …)" printed under most dishes: the allergens
+     * printed on the menu, from the second call (MenuAllergenPass — 4 AI
+     * calls in all). Known model quirks of the extraction kept in the
+     * golden on purpose (see MareaAltaMenuFixtureTest).
+     */
+    public function testMareaAltaMenuVisionOutputMatchesGolden(): void
+    {
+        $this->assertEvalPasses(
+            ['tests/fixtures/marea_alta.png', 'tests/fixtures/marea_alta1.png'],
+            'tests/fixtures/marea_alta.expected.json'
+        );
+    }
+
     /** @param string[] $images */
     private function assertEvalPasses(array $images, string $golden): void
     {

@@ -39,7 +39,7 @@ final class GeminiVisionAdapter implements MenuVisionAnalyzer
         return $this->model;
     }
 
-    public function analyzeMenuPage(string $imageBytes, string $mimeType, string $instructions): MenuVisionResult
+    public function analyzeMenuPage(string $imageBytes, string $mimeType, string $instructions, string $requiredKey = 'categories'): MenuVisionResult
     {
         $started = microtime(true);
 
@@ -92,7 +92,7 @@ final class GeminiVisionAdapter implements MenuVisionAnalyzer
         }
 
         $decoded = json_decode(trim($text), true);
-        if (!is_array($decoded) || !isset($decoded['categories']) || !is_array($decoded['categories'])) {
+        if (!is_array($decoded) || !isset($decoded[$requiredKey]) || !is_array($decoded[$requiredKey])) {
             throw new AIProviderException($this->id, AIFailureReason::INVALID_RESPONSE, 'Gemini vision returned text that was not the expected JSON shape');
         }
 

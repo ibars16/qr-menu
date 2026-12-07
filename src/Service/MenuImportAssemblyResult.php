@@ -13,5 +13,9 @@ final readonly class MenuImportAssemblyResult
         public int $ingredientsLinked = 0,
         public int $ingredientsSkippedUncertain = 0,
         public int $tagsAssigned = 0,
+        /** ProductAllergenOverride rows written from the allergens printed on the menu. */
+        public int $allergensAssigned = 0,
+        /** Printed-allergen entries dropped: uncertain, unknown code or presence. */
+        public int $allergensSkipped = 0,
     ) {}
 }

@@ -9,6 +9,7 @@ use App\Entity\Restaurant;
 use App\Enum\MenuImportPageStatus;
 use App\Service\AI\AIProviderException;
 use App\Service\AI\AIProviderFactory;
+use App\Service\MenuAllergenPass;
 use App\Service\MenuImportAssembler;
 use App\Service\MenuVisionPromptBuilder;
 use App\Service\ProductAllergenResolver;
@@ -49,6 +50,7 @@ final class MenuEvalCommand extends Command
         private readonly MenuImportAssembler $assembler,
         private readonly ProductAllergenResolver $allergenResolver,
         private readonly EntityManagerInterface $em,
+        private readonly MenuAllergenPass $allergenPass,
         private readonly string $projectDir,
     ) {
         parent::__construct();
@@ -140,17 +142,28 @@ final class MenuEvalCommand extends Command
         $mimeType = (new MimeTypes())->guessMimeType($imagePath) ?? 'image/jpeg';
         $instructions = $this->promptBuilder->build($language);
 
+        $data = null;
         $lastError = null;
         foreach ($this->providerFactory->getAvailableVisionProviders() as $provider) {
             try {
-                return $provider->analyzeMenuPage($imageBytes, $mimeType, $instructions)->data;
+                $data = $provider->analyzeMenuPage($imageBytes, $mimeType, $instructions)->data;
+                break;
             } catch (AIProviderException $e) {
                 $lastError = $e;
                 continue;
             }
         }
+        if ($data === null) {
+            throw new \RuntimeException($lastError?->getMessage() ?? 'No vision-capable AI provider is currently configured.');
+        }
 
-        throw new \RuntimeException($lastError?->getMessage() ?? 'No vision-capable AI provider is currently configured.');
+        // The second call, as in a real import (MenuAllergenPass) — but here
+        // a failure is an error, never a silent "no allergens".
+        try {
+            return $this->allergenPass->apply($data, $imageBytes, $mimeType);
+        } catch (AIProviderException $e) {
+            throw new \RuntimeException('Printed-allergens pass: ' . $e->getMessage(), 0, $e);
+        }
     }
 
     /**

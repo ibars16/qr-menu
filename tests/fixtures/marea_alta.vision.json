@@ -1,0 +1,849 @@
+{
+  "pages": [
+    {
+      "position": 0,
+      "image": "marea_alta.png",
+      "detected_language": "es",
+      "categories": [
+        {
+          "name": "Para picar",
+          "products": [
+            {
+              "name": "Pan de masa madre",
+              "name_uncertain": false,
+              "description": "Con aceite de oliva arbequina y sal en escamas.",
+              "description_uncertain": false,
+              "price": 3.5,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [
+                {
+                  "code": "vegan",
+                  "uncertain": false
+                }
+              ],
+              "allergens": [
+                {
+                  "code": "gluten",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Croquetas cremosas de jamón ibérico (6 uds.)",
+              "name_uncertain": false,
+              "description": "Bechamel suave, jamón ibérico de bellota y rebozado crujiente.",
+              "description_uncertain": false,
+              "price": 9.5,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "gluten",
+                  "presence": "contains",
+                  "uncertain": false
+                },
+                {
+                  "code": "eggs",
+                  "presence": "contains",
+                  "uncertain": false
+                },
+                {
+                  "code": "milk",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Anchoas del Cantábrico (4 uds.)",
+              "name_uncertain": false,
+              "description": "Sobre pan tostado con tomate rallado y aceite de oliva.",
+              "description_uncertain": false,
+              "price": 12,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "gluten",
+                  "presence": "contains",
+                  "uncertain": false
+                },
+                {
+                  "code": "fish",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Pimientos de Padrón",
+              "name_uncertain": false,
+              "description": "A la plancha, con sal en escamas. Unos pican y otros no.",
+              "description_uncertain": false,
+              "price": 7.5,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [
+                {
+                  "code": "vegan",
+                  "uncertain": false
+                }
+              ],
+              "allergens": []
+            },
+            {
+              "name": "Boquerones en vinagre",
+              "name_uncertain": false,
+              "description": "Marinados en casa con ajo, perejil y aceite de oliva.",
+              "description_uncertain": false,
+              "price": 8.5,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "fish",
+                  "presence": "contains",
+                  "uncertain": false
+                },
+                {
+                  "code": "sulphites",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Entrantes",
+          "products": [
+            {
+              "name": "Ensalada de tomate de temporada",
+              "name_uncertain": false,
+              "description": "Tomate de la huerta, ventresca de bonito y cebolla tierna.",
+              "description_uncertain": false,
+              "price": 13.5,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "fish",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Burrata con tomates asados",
+              "name_uncertain": false,
+              "description": "Pesto de albahaca, piñones tostados y pan crujiente.",
+              "description_uncertain": false,
+              "price": 14,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "gluten",
+                  "presence": "contains",
+                  "uncertain": false
+                },
+                {
+                  "code": "milk",
+                  "presence": "contains",
+                  "uncertain": false
+                },
+                {
+                  "code": "nuts",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Carpaccio de gamba roja",
+              "name_uncertain": false,
+              "description": "Láminas finas de gamba con aceite de cítricos y flor de sal.",
+              "description_uncertain": false,
+              "price": 16.5,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "crustaceans",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Gazpacho de tomate y cereza",
+              "name_uncertain": false,
+              "description": "Frío, con picadillo de pepino, pimiento y cebolla.",
+              "description_uncertain": false,
+              "price": 7,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [
+                {
+                  "code": "vegan",
+                  "uncertain": false
+                }
+              ],
+              "allergens": [
+                {
+                  "code": "sulphites",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Del mar",
+          "products": [
+            {
+              "name": "Pulpo a la brasa",
+              "name_uncertain": false,
+              "description": "Con crema de patata y pimentón de la Vera.",
+              "description_uncertain": false,
+              "price": 22,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "milk",
+                  "presence": "contains",
+                  "uncertain": false
+                },
+                {
+                  "code": "molluscs",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Lubina salvaje a la espalda",
+              "name_uncertain": false,
+              "description": "Abierta a la brasa, con refrito de ajos y guindilla.",
+              "description_uncertain": false,
+              "price": 24,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "fish",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Calamar de potera a la plancha",
+              "name_uncertain": false,
+              "description": "Con alioli negro de su tinta.",
+              "description_uncertain": false,
+              "price": 19.5,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "eggs",
+                  "presence": "contains",
+                  "uncertain": false
+                },
+                {
+                  "code": "molluscs",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Bacalao confitado",
+              "name_uncertain": false,
+              "description": "Lomo de bacalao a baja temperatura con pil-pil de piquillos.",
+              "description_uncertain": false,
+              "price": 21,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "fish",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "De la brasa",
+          "products": [
+            {
+              "name": "Entrecot de vaca madurada (350 g)",
+              "name_uncertain": false,
+              "description": "Con patatas fritas caseras y pimientos asados.",
+              "description_uncertain": false,
+              "price": 26,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": []
+            },
+            {
+              "name": "Secreto ibérico",
+              "name_uncertain": false,
+              "description": "Con chimichurri casero y verduras asadas.",
+              "description_uncertain": false,
+              "price": 19,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "position": 1,
+      "image": "marea_alta1.png",
+      "detected_language": "es",
+      "categories": [
+        {
+          "name": "Platos Principales",
+          "products": [
+            {
+              "name": "Medio pollo de corral",
+              "name_uncertain": false,
+              "description": "Marinado con limón, ajo y romero.",
+              "description_uncertain": false,
+              "price": 16.5,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": []
+            },
+            {
+              "name": "Parrillada de verduras de la huerta",
+              "name_uncertain": false,
+              "description": "Verduras de temporada a la brasa con salsa romesco.",
+              "description_uncertain": false,
+              "price": 14.5,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [
+                {
+                  "code": "vegan",
+                  "uncertain": false
+                }
+              ],
+              "allergens": [
+                {
+                  "code": "nuts",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Arroces",
+          "products": [
+            {
+              "name": "Arroz del señorito",
+              "name_uncertain": false,
+              "description": "Todo pelado: gamba, sepia y rape. Para comer sin mancharse.",
+              "description_uncertain": false,
+              "price": 19.5,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "crustaceans",
+                  "presence": "contains",
+                  "uncertain": false
+                },
+                {
+                  "code": "fish",
+                  "presence": "contains",
+                  "uncertain": false
+                },
+                {
+                  "code": "molluscs",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Arroz negro",
+              "name_uncertain": false,
+              "description": "Con sepia en su tinta y alioli.",
+              "description_uncertain": false,
+              "price": 18,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "eggs",
+                  "presence": "contains",
+                  "uncertain": false
+                },
+                {
+                  "code": "fish",
+                  "presence": "contains",
+                  "uncertain": false
+                },
+                {
+                  "code": "molluscs",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Arroz meloso de bogavante",
+              "name_uncertain": false,
+              "description": "Cremoso, con medio bogavante por persona.",
+              "description_uncertain": false,
+              "price": 28,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "crustaceans",
+                  "presence": "contains",
+                  "uncertain": false
+                },
+                {
+                  "code": "fish",
+                  "presence": "contains",
+                  "uncertain": false
+                },
+                {
+                  "code": "molluscs",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Paella de verduras de temporada",
+              "name_uncertain": false,
+              "description": null,
+              "description_uncertain": false,
+              "price": 16,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [
+                {
+                  "name": "Alcachofa",
+                  "uncertain": false
+                },
+                {
+                  "name": "judía verde",
+                  "uncertain": false
+                },
+                {
+                  "name": "pimiento y garrofó",
+                  "uncertain": false
+                }
+              ],
+              "dietary_markers": [
+                {
+                  "code": "vegan",
+                  "uncertain": false
+                }
+              ],
+              "allergens": []
+            }
+          ]
+        },
+        {
+          "name": "Postres",
+          "products": [
+            {
+              "name": "Tarta de queso al horno",
+              "name_uncertain": false,
+              "description": "Cremosa por dentro, tostada por fuera.",
+              "description_uncertain": false,
+              "price": 6.5,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "gluten",
+                  "presence": "contains",
+                  "uncertain": false
+                },
+                {
+                  "code": "eggs",
+                  "presence": "contains",
+                  "uncertain": false
+                },
+                {
+                  "code": "milk",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Torrija caramelizada",
+              "name_uncertain": false,
+              "description": "Con helado de vainilla.",
+              "description_uncertain": false,
+              "price": 7,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "gluten",
+                  "presence": "contains",
+                  "uncertain": false
+                },
+                {
+                  "code": "eggs",
+                  "presence": "contains",
+                  "uncertain": false
+                },
+                {
+                  "code": "milk",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Coulant de chocolate",
+              "name_uncertain": false,
+              "description": "Con corazón fundido y frutos rojos.",
+              "description_uncertain": false,
+              "price": 7,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "gluten",
+                  "presence": "contains",
+                  "uncertain": false
+                },
+                {
+                  "code": "eggs",
+                  "presence": "contains",
+                  "uncertain": false
+                },
+                {
+                  "code": "milk",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Sorbete de limón al cava",
+              "name_uncertain": false,
+              "description": "Fresco y ligero, para terminar.",
+              "description_uncertain": false,
+              "price": 5.5,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [
+                {
+                  "code": "vegan",
+                  "uncertain": false
+                }
+              ],
+              "allergens": [
+                {
+                  "code": "sulphites",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Fruta de temporada",
+              "name_uncertain": false,
+              "description": "Según mercado.",
+              "description_uncertain": false,
+              "price": 4.5,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [
+                {
+                  "code": "vegan",
+                  "uncertain": false
+                }
+              ],
+              "allergens": []
+            }
+          ]
+        },
+        {
+          "name": "Bebidas",
+          "products": [
+            {
+              "name": "Agua mineral (75 cl)",
+              "name_uncertain": false,
+              "description": null,
+              "description_uncertain": false,
+              "price": 3,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": []
+            },
+            {
+              "name": "Refresco",
+              "name_uncertain": false,
+              "description": null,
+              "description_uncertain": false,
+              "price": 2.8,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [
+                {
+                  "name": "Cola",
+                  "uncertain": false
+                },
+                {
+                  "name": "naranja",
+                  "uncertain": false
+                },
+                {
+                  "name": "limón o tónica",
+                  "uncertain": false
+                }
+              ],
+              "dietary_markers": [],
+              "allergens": []
+            },
+            {
+              "name": "Caña de cerveza",
+              "name_uncertain": false,
+              "description": null,
+              "description_uncertain": false,
+              "price": 2.8,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "gluten",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Vino blanco de la casa",
+              "name_uncertain": false,
+              "description": "Verdejo, D.O. Rueda.",
+              "description_uncertain": false,
+              "price": 3.8,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "sulphites",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Vino blanco de la casa",
+              "name_uncertain": false,
+              "description": "Verdejo, D.O. Rueda.",
+              "description_uncertain": false,
+              "price": 18,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "sulphites",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Vino tinto de la casa",
+              "name_uncertain": false,
+              "description": "Tempranillo, D.O.Ca. Rioja.",
+              "description_uncertain": false,
+              "price": 3.8,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "sulphites",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Vino tinto de la casa",
+              "name_uncertain": false,
+              "description": "Tempranillo, D.O.Ca. Rioja.",
+              "description_uncertain": false,
+              "price": 18,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "sulphites",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Cava brut",
+              "name_uncertain": false,
+              "description": "D.O. Cava.",
+              "description_uncertain": false,
+              "price": 4.5,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "sulphites",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Cava brut",
+              "name_uncertain": false,
+              "description": "D.O. Cava.",
+              "description_uncertain": false,
+              "price": 24,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": [
+                {
+                  "code": "sulphites",
+                  "presence": "contains",
+                  "uncertain": false
+                }
+              ]
+            },
+            {
+              "name": "Café o cortado",
+              "name_uncertain": false,
+              "description": null,
+              "description_uncertain": false,
+              "price": 1.8,
+              "price_uncertain": false,
+              "supplement_price": null,
+              "recommended": false,
+              "ingredients": [],
+              "dietary_markers": [],
+              "allergens": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

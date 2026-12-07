@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Entity\Allergen;
 use App\Entity\Category;
 use App\Entity\CategoryTranslation;
 use App\Entity\GlobalIngredient;
@@ -9,14 +10,17 @@ use App\Entity\Ingredient;
 use App\Entity\IngredientTranslation;
 use App\Entity\MenuImportBatch;
 use App\Entity\Product;
+use App\Entity\ProductAllergenOverride;
 use App\Entity\ProductGlobalIngredient;
 use App\Entity\ProductIngredient;
 use App\Entity\ProductPriceVariant;
 use App\Entity\ProductTag;
 use App\Entity\ProductTranslation;
 use App\Entity\Restaurant;
+use App\Enum\AllergenPresence;
 use App\Enum\MenuImportBatchStatus;
 use App\Enum\MenuImportPageStatus;
+use App\Repository\AllergenRepository;
 use App\Repository\CategoryRepository;
 use App\Repository\GlobalIngredientRepository;
 use App\Repository\IngredientRepository;
@@ -65,6 +69,16 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * is stored with only its first letter capitalised (fromAllCaps()). Import
  * only: what the owner types in the panel is never touched.
  *
+ * Allergens PRINTED for a dish ("allergens", added to the page by the
+ * second vision call, MenuAllergenPass — never deduced) become ProductAllergenOverride rows on
+ * that dish, with no note: the note is shown on the public menu and handed
+ * to the Smart Waiter. Only a certain entry ("uncertain": false), with a
+ * code of the allergen table and presence contains / may_contain; anything
+ * else is dropped (if in doubt, nothing). contains beats may_contain for
+ * the same allergen; free_from is never written here — only the owner sets
+ * it. The allergens computed from the dish's ingredients stay as they are
+ * (ProductAllergenResolver): an override only wins for its own allergen.
+ *
  * Deliberately reuses, unmodified, the exact ingredient-resolution and
  * category/product conventions MenuAdminController::saveProduct() already
  * established for manual entry — an imported dish's data ends up
@@ -73,12 +87,16 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 final class MenuImportAssembler
 {
+    /** code => Allergen, loaded once per assemble() call (see addPrintedAllergens()). */
+    private array $allergensByCode = [];
+
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly CategoryRepository $categoryRepository,
         private readonly IngredientRepository $ingredientRepository,
         private readonly GlobalIngredientRepository $globalIngredientRepository,
         private readonly TranslatorInterface $translator,
+        private readonly AllergenRepository $allergenRepository,
     ) {}
 
     public function assemble(MenuImportBatch $batch): MenuImportAssemblyResult
@@ -92,6 +110,9 @@ final class MenuImportAssembler
         $ingredientsLinked = 0;
         $ingredientsSkippedUncertain = 0;
         $tagsAssigned = 0;
+        $allergensAssigned = 0;
+        $allergensSkipped = 0;
+        $this->allergensByCode = $this->allergenRepository->findAllIndexedByCode();
 
         /** @var array<string, Category> normalized name => Category, scoped to this one assemble() call */
         $categoriesThisRun = [];
@@ -179,6 +200,7 @@ final class MenuImportAssembler
                     if ($labeledPrices !== null) {
                         $this->addPriceVariants($product, $labeledPrices);
                     }
+                    $this->addPrintedAllergens($product, $productData, $allergensAssigned, $allergensSkipped);
                     $productsCreated++;
                 }
                 unset($categoryNames);
@@ -203,7 +225,52 @@ final class MenuImportAssembler
             ingredientsLinked: $ingredientsLinked,
             ingredientsSkippedUncertain: $ingredientsSkippedUncertain,
             tagsAssigned: $tagsAssigned,
+            allergensAssigned: $allergensAssigned,
+            allergensSkipped: $allergensSkipped,
         );
+    }
+
+    /**
+     * The allergens the menu prints for this dish (see the class docblock).
+     * Only this $productData slice — never another dish's — so they can't
+     * leak across products.
+     */
+    private function addPrintedAllergens(Product $product, array $productData, int &$assigned, int &$skipped): void
+    {
+        /** @var array<string, array{0: Allergen, 1: AllergenPresence}> $printed code => [allergen, presence] */
+        $printed = [];
+        foreach ((is_array($productData['allergens'] ?? null) ? $productData['allergens'] : []) as $entry) {
+            if (!is_array($entry) || ($entry['uncertain'] ?? null) !== false) {
+                $skipped++;
+                continue; // uncertain, or no "uncertain": false at all — if in doubt, nothing
+            }
+            // Defensive normalization only (casing / whitespace), never fuzzy matching.
+            $code = mb_strtolower(trim((string) ($entry['code'] ?? '')));
+            $allergen = $this->allergensByCode[$code] ?? null;
+            $presence = match ($entry['presence'] ?? null) {
+                'contains' => AllergenPresence::CONTAINS,
+                'may_contain' => AllergenPresence::MAY_CONTAIN,
+                default => null, // free_from (owner only), missing or anything else
+            };
+            if ($allergen === null || $presence === null) {
+                $skipped++;
+                continue;
+            }
+            if (($printed[$code][1] ?? null) === AllergenPresence::CONTAINS) {
+                continue; // already contains: a may_contain never downgrades it
+            }
+            $printed[$code] = [$allergen, $presence];
+        }
+
+        foreach ($printed as [$allergen, $presence]) {
+            $override = new ProductAllergenOverride();
+            $override->setAllergen($allergen);
+            $override->setPresence($presence);
+            $override->setNote(null); // shown on the public menu and to the Smart Waiter: never an internal remark
+            $product->addAllergenOverride($override);
+            $this->em->persist($override);
+            $assigned++;
+        }
     }
 
     /**
@@ -665,6 +732,9 @@ final class MenuImportAssembler
         }
         foreach ((is_array($productData['dietary_markers'] ?? null) ? $productData['dietary_markers'] : []) as $markerData) {
             $flags[] = !($markerData['uncertain'] ?? false);
+        }
+        foreach ((is_array($productData['allergens'] ?? null) ? $productData['allergens'] : []) as $allergenData) {
+            $flags[] = is_array($allergenData) && !($allergenData['uncertain'] ?? false);
         }
 
         if (empty($flags)) {

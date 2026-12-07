@@ -25,8 +25,9 @@ interface MenuVisionAnalyzer
 
     /**
      * @param string $imageBytes Raw file content — the caller reads it from disk, this never touches the filesystem itself.
-     * @param string $instructions The full extraction prompt (see MenuVisionPromptBuilder) — this class has no prompt-content knowledge of its own.
+     * @param string $instructions The full prompt (see MenuVisionPromptBuilder, MenuAllergenPromptBuilder) — this class has no prompt-content knowledge of its own.
+     * @param string $requiredKey The top-level key the JSON answer must carry as a list: "categories" for the menu extraction, "dishes" for the printed-allergens pass.
      * @throws AIProviderException on any failure — never returns a partial or fabricated result.
      */
-    public function analyzeMenuPage(string $imageBytes, string $mimeType, string $instructions): MenuVisionResult;
+    public function analyzeMenuPage(string $imageBytes, string $mimeType, string $instructions, string $requiredKey = 'categories'): MenuVisionResult;
 }

@@ -46,6 +46,8 @@ final class MenuImportExtractionService
         private readonly string $projectDir,
         private readonly string $uploadsDir,
         private readonly ClockInterface $clock,
+        /** The printed-allergens pass after a successful extraction; null (some tests) = no second call. */
+        private readonly ?MenuAllergenPass $allergenPass = null,
     ) {}
 
     public function analyzePage(MenuImportPage $page): void
@@ -87,6 +89,13 @@ final class MenuImportExtractionService
                     $page->setErrorMessage(null);
                     $this->em->flush();
 
+                    // Second call, only for the allergens printed on the
+                    // page: never fails the page (MenuAllergenPass::addTo()).
+                    if ($this->allergenPass !== null) {
+                        $this->allergenPass->addTo($page, $imageBytes, $mimeType);
+                        $this->em->flush();
+                    }
+
                     return;
                 } catch (AIProviderException $e) {
                     $lastError = $e;
@@ -112,7 +121,7 @@ final class MenuImportExtractionService
     }
 
     /** Google overloaded or briefly unreachable — worth trying again later. */
-    private static function isTemporary(AIProviderException $e): bool
+    public static function isTemporary(AIProviderException $e): bool
     {
         return match ($e->reason) {
             AIFailureReason::TIMEOUT, AIFailureReason::RATE_LIMITED, AIFailureReason::NETWORK_ERROR => true,

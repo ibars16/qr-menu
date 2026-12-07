@@ -1,0 +1,464 @@
+{
+  "categories": [
+    {
+      "name": "Para picar",
+      "dishes": [
+        {
+          "name": "Pan de masa madre",
+          "description": "Con aceite de oliva arbequina y sal en escamas.",
+          "price": 3.5,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "gluten"
+          ],
+          "recommended": false,
+          "tags": [
+            "vegan"
+          ]
+        },
+        {
+          "name": "Croquetas cremosas de jamón ibérico (6 uds.)",
+          "description": "Bechamel suave, jamón ibérico de bellota y rebozado crujiente.",
+          "price": 9.5,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "gluten",
+            "eggs",
+            "milk"
+          ],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Anchoas del Cantábrico (4 uds.)",
+          "description": "Sobre pan tostado con tomate rallado y aceite de oliva.",
+          "price": 12,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "gluten",
+            "fish"
+          ],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Pimientos de Padrón",
+          "description": "A la plancha, con sal en escamas. Unos pican y otros no.",
+          "price": 7.5,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [],
+          "recommended": false,
+          "tags": [
+            "vegan"
+          ]
+        },
+        {
+          "name": "Boquerones en vinagre",
+          "description": "Marinados en casa con ajo, perejil y aceite de oliva.",
+          "price": 8.5,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "fish",
+            "sulphites"
+          ],
+          "recommended": false,
+          "tags": []
+        }
+      ]
+    },
+    {
+      "name": "Entrantes",
+      "dishes": [
+        {
+          "name": "Ensalada de tomate de temporada",
+          "description": "Tomate de la huerta, ventresca de bonito y cebolla tierna.",
+          "price": 13.5,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "fish"
+          ],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Burrata con tomates asados",
+          "description": "Pesto de albahaca, piñones tostados y pan crujiente.",
+          "price": 14,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "gluten",
+            "milk",
+            "nuts"
+          ],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Carpaccio de gamba roja",
+          "description": "Láminas finas de gamba con aceite de cítricos y flor de sal.",
+          "price": 16.5,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "crustaceans"
+          ],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Gazpacho de tomate y cereza",
+          "description": "Frío, con picadillo de pepino, pimiento y cebolla.",
+          "price": 7,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "sulphites"
+          ],
+          "recommended": false,
+          "tags": [
+            "vegan"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Del mar",
+      "dishes": [
+        {
+          "name": "Pulpo a la brasa",
+          "description": "Con crema de patata y pimentón de la Vera.",
+          "price": 22,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "milk",
+            "molluscs"
+          ],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Lubina salvaje a la espalda",
+          "description": "Abierta a la brasa, con refrito de ajos y guindilla.",
+          "price": 24,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "fish"
+          ],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Calamar de potera a la plancha",
+          "description": "Con alioli negro de su tinta.",
+          "price": 19.5,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "eggs",
+            "molluscs"
+          ],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Bacalao confitado",
+          "description": "Lomo de bacalao a baja temperatura con pil-pil de piquillos.",
+          "price": 21,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "fish"
+          ],
+          "recommended": false,
+          "tags": []
+        }
+      ]
+    },
+    {
+      "name": "De la brasa",
+      "dishes": [
+        {
+          "name": "Entrecot de vaca madurada (350 g)",
+          "description": "Con patatas fritas caseras y pimientos asados.",
+          "price": 26,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Secreto ibérico",
+          "description": "Con chimichurri casero y verduras asadas.",
+          "price": 19,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [],
+          "recommended": false,
+          "tags": []
+        }
+      ]
+    },
+    {
+      "name": "Platos Principales",
+      "dishes": [
+        {
+          "name": "Medio pollo de corral",
+          "description": "Marinado con limón, ajo y romero.",
+          "price": 16.5,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Parrillada de verduras de la huerta",
+          "description": "Verduras de temporada a la brasa con salsa romesco.",
+          "price": 14.5,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "nuts"
+          ],
+          "recommended": false,
+          "tags": [
+            "vegan"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Arroces",
+      "dishes": [
+        {
+          "name": "Arroz del señorito",
+          "description": "Todo pelado: gamba, sepia y rape. Para comer sin mancharse.",
+          "price": 19.5,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "crustaceans",
+            "fish",
+            "molluscs"
+          ],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Arroz negro",
+          "description": "Con sepia en su tinta y alioli.",
+          "price": 18,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "eggs",
+            "fish",
+            "molluscs"
+          ],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Arroz meloso de bogavante",
+          "description": "Cremoso, con medio bogavante por persona.",
+          "price": 28,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "crustaceans",
+            "fish",
+            "molluscs"
+          ],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Paella de verduras de temporada",
+          "description": null,
+          "price": 16,
+          "supplementPrice": null,
+          "ingredients": [
+            "Alcachofa",
+            "judía verde",
+            "pimiento y garrofó"
+          ],
+          "allergens": [],
+          "recommended": false,
+          "tags": [
+            "vegan"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Postres",
+      "dishes": [
+        {
+          "name": "Tarta de queso al horno",
+          "description": "Cremosa por dentro, tostada por fuera.",
+          "price": 6.5,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "gluten",
+            "eggs",
+            "milk"
+          ],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Torrija caramelizada",
+          "description": "Con helado de vainilla.",
+          "price": 7,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "gluten",
+            "eggs",
+            "milk"
+          ],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Coulant de chocolate",
+          "description": "Con corazón fundido y frutos rojos.",
+          "price": 7,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "gluten",
+            "eggs",
+            "milk"
+          ],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Sorbete de limón al cava",
+          "description": "Fresco y ligero, para terminar.",
+          "price": 5.5,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "sulphites"
+          ],
+          "recommended": false,
+          "tags": [
+            "vegan"
+          ]
+        },
+        {
+          "name": "Fruta de temporada",
+          "description": "Según mercado.",
+          "price": 4.5,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [],
+          "recommended": false,
+          "tags": [
+            "vegan"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bebidas",
+      "dishes": [
+        {
+          "name": "Agua mineral (75 cl)",
+          "description": null,
+          "price": 3,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Refresco",
+          "description": null,
+          "price": 2.8,
+          "supplementPrice": null,
+          "ingredients": [
+            "Cola",
+            "naranja",
+            "limón o tónica"
+          ],
+          "allergens": [],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Caña de cerveza",
+          "description": null,
+          "price": 2.8,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "gluten"
+          ],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Vino blanco de la casa",
+          "description": "Verdejo, D.O. Rueda.",
+          "price": 18,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "sulphites"
+          ],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Vino tinto de la casa",
+          "description": "Tempranillo, D.O.Ca. Rioja.",
+          "price": 18,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "sulphites"
+          ],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Cava brut",
+          "description": "D.O. Cava.",
+          "price": 24,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [
+            "sulphites"
+          ],
+          "recommended": false,
+          "tags": []
+        },
+        {
+          "name": "Café o cortado",
+          "description": null,
+          "price": 1.8,
+          "supplementPrice": null,
+          "ingredients": [],
+          "allergens": [],
+          "recommended": false,
+          "tags": []
+        }
+      ]
+    }
+  ]
+}
