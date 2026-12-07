@@ -8,15 +8,15 @@
 # pages — fill all of them in before going live.
 owner:
     # Full name of the owner (autónomo, natural person).
-    name: ''
+    name: 'David Ibars Casaponsa'
     # NIF.
-    nif: ''
+    nif: '48009669K'
     # Postal address (street, number, postcode, town, province).
-    address: ''
+    address: 'Carrer Miramar, 7, 43810 El Pla de Santa Maria, Tarragona, España'
     # Contact email: legal pages, privacy requests, account deletion.
     email: 'hello@omnimenu.app'
     # Hosting provider of the site (name + country), named in the privacy policy.
-    hosting: ''
+    hosting: "Google Cloud EMEA Limited, 70 Sir John Rogerson's Quay, Dublín 2, Irlanda"
 
 # "Última actualización" of each legal page, fixed (Y-m-d). Change it only
 # when the page's text really changes. The terms' date is also their
