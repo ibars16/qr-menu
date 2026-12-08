@@ -10,6 +10,11 @@ CRON_TZ=Europe/Madrid
 SHELL=/bin/sh
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
+# Cobros con tarjeta cuyo aviso de Stripe (invoice.paid) no llegó: los aplica
+# para que nadie que ha pagado quede pausado. Antes de los revendedores (04:00)
+# y de los emails (10:00). Solo pregunta a Stripe por renovaciones atrasadas.
+30 3 * * *  flock -n /tmp/qrmenu-billing-reconcile.lock php /app/bin/console app:billing:reconcile --env=prod --no-interaction >> /var/log/qrmenu/cron.log 2>&1
+
 # Revendedores: pausa / reanuda los cobros con tarjeta de sus restaurantes.
 0 4 * * *   flock -n /tmp/qrmenu-resellers.lock php /app/bin/console app:resellers:sync-billing --env=prod --no-interaction >> /var/log/qrmenu/cron.log 2>&1
 

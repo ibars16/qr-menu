@@ -175,7 +175,13 @@ class FakeStripeGateway implements StripeGatewayInterface
         $this->log('retrieveSubscription');
         $this->maybeFail();
 
-        return self::$objects[$id] ?? throw new \RuntimeException("No fake object $id");
+        $subscription = self::$objects[$id] ?? throw new \RuntimeException("No fake object $id");
+        // expand latest_invoice: the invoice object instead of its id, as Stripe does.
+        if (in_array('latest_invoice', $expand, true) && is_string($subscription['latest_invoice'] ?? null) && isset(self::$objects[$subscription['latest_invoice']])) {
+            $subscription['latest_invoice'] = self::$objects[$subscription['latest_invoice']];
+        }
+
+        return $subscription;
     }
 
     /**

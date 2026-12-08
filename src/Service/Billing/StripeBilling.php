@@ -896,6 +896,69 @@ class StripeBilling
     }
 
     /**
+     * How far back app:billing:reconcile looks: renewals due in the last
+     * this many days (the card-renewal grace plus a few days of margin).
+     */
+    public const RECONCILE_WINDOW_DAYS = 10;
+
+    /**
+     * Daily safety net for a lost invoice.paid (app:billing:reconcile):
+     * customers paying by card (restaurants and resellers, subscription
+     * live and not set to cancel) whose paidUntil passed in the last
+     * RECONCILE_WINDOW_DAYS — so their renewal should have been paid. For
+     * each: its subscription with the latest invoice (1 Stripe call); only
+     * if that invoice is paid, syncInvoice() applies it (2 more calls), as
+     * the webhook would have. Only moves dates forward, so running it
+     * again changes nothing. One customer failing doesn't stop the others.
+     *
+     * @return array{checked: int, fixed: list<string>, failed: list<string>} names ("Restaurante X" / "Revendedor Y")
+     */
+    public function reconcile(?\DateTimeImmutable $today = null): array
+    {
+        $today ??= new \DateTimeImmutable('today');
+        $result = ['checked' => 0, 'fixed' => [], 'failed' => []];
+
+        foreach ([Restaurant::class => 'Restaurante', Reseller::class => 'Revendedor'] as $class => $label) {
+            $customers = $this->em->getRepository($class)->createQueryBuilder('c')
+                ->where('c.stripeSubscriptionId IS NOT NULL')
+                ->andWhere('c.stripeCancelPending = false')
+                ->andWhere('c.paidUntil < :today')
+                ->andWhere('c.paidUntil >= :from')
+                ->setParameter('today', $today, 'date_immutable')
+                ->setParameter('from', $today->modify('-' . self::RECONCILE_WINDOW_DAYS . ' days'), 'date_immutable')
+                ->orderBy('c.id', 'ASC')
+                ->getQuery()->getResult();
+
+            foreach ($customers as $customer) {
+                $result['checked']++;
+                $name = $label . ' ' . $customer->getName();
+                try {
+                    $before = $customer->getPaidUntil();
+                    $subscription = $this->gatewayFor($customer)->retrieveSubscription($customer->getStripeSubscriptionId(), ['latest_invoice']);
+                    $invoice = $subscription['latest_invoice'] ?? null;
+                    if (!is_array($invoice) || ($invoice['status'] ?? null) !== 'paid') {
+                        continue;
+                    }
+                    $this->syncInvoice((string) $invoice['id'], self::accountOf($customer));
+                    if ($customer->getPaidUntil() > $before) {
+                        $result['fixed'][] = $name;
+                        $this->logger->warning('Stripe payment applied by reconcile (its invoice.paid never arrived)', [
+                            $customer instanceof Reseller ? 'reseller' : 'restaurant' => $customer->getId(), 'invoice' => $invoice['id'],
+                        ]);
+                    }
+                } catch (\Throwable $e) {
+                    $result['failed'][] = $name;
+                    $this->logger->error('Stripe reconcile failed for a customer; retried on the next run', [
+                        $customer instanceof Reseller ? 'reseller' : 'restaurant' => $customer->getId(), 'exception' => $e,
+                    ]);
+                }
+            }
+        }
+
+        return $result;
+    }
+
+    /**
      * customer.subscription.updated, the owner's return from the portal and
      * every action on /admin/billing: whether the linked subscription is set
      * to cancel, and its current plan. Re-read from Stripe,
