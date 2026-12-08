@@ -59,6 +59,7 @@ final class MenuImportPipelineAiAccessTest extends TestCase
         $pipeline->processBatch($batch);
 
         self::assertSame(MenuImportBatchStatus::FAILED, $batch->getStatus());
+        self::assertTrue(MenuImportPipeline::isAiBlocked($batch), 'the complete screen says "choose a plan"');
         self::assertSame(MenuImportPageStatus::PENDING, $page->getStatus());
         self::assertSame(0, $calls);
     }

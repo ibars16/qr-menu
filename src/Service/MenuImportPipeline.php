@@ -18,6 +18,9 @@ use Psr\Log\LoggerInterface;
  */
 final class MenuImportPipeline
 {
+    /** errorMessage of a batch that started once the restaurant could no longer use the AI (isAiBlocked()). */
+    public const AI_BLOCKED_ERROR = 'Restaurant not active: AI not allowed.';
+
     public function __construct(
         private readonly MenuImportExtractionService $extractionService,
         private readonly MenuImportAssembler $assembler,
@@ -42,7 +45,7 @@ final class MenuImportPipeline
         if (!$this->aiAccess->allows($batch->getRestaurant(), AiAccess::IMPORT)) {
             $this->logger->info('Menu import batch not processed: the restaurant may not use the AI', ['batchId' => $batch->getId()]);
             $batch->setStatus(MenuImportBatchStatus::FAILED);
-            $batch->setErrorMessage('Restaurant not active: AI not allowed.');
+            $batch->setErrorMessage(self::AI_BLOCKED_ERROR);
             $this->em->flush();
 
             return;
@@ -87,5 +90,11 @@ final class MenuImportPipeline
         } catch (\Throwable $e) {
             $this->logger->error('Unexpected error checking the language of menu import batch', ['batchId' => $batch->getId(), 'exception' => $e]);
         }
+    }
+
+    /** Failed only because the restaurant may not use the AI: the owner sees "choose a plan", not "try again". */
+    public static function isAiBlocked(MenuImportBatch $batch): bool
+    {
+        return $batch->getStatus() === MenuImportBatchStatus::FAILED && $batch->getErrorMessage() === self::AI_BLOCKED_ERROR;
     }
 }

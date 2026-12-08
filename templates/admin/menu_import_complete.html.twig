@@ -119,10 +119,20 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16" r="0.6" fill="currentColor"/></svg>
             </div>
             <div class="import-complete-title">{{ 'complete.title_failed'|trans({}, 'admin_menu_import') }}</div>
-            <div class="import-complete-sub">{{ (temporaryFailure ? 'complete.subtitle_failed_temporary' : 'complete.subtitle_failed')|trans({}, 'admin_menu_import') }}</div>
-            <a href="{{ path('admin_menu_import_new') }}" class="btn btn-primary">
-                {{ 'complete.button_retry'|trans({}, 'admin_menu_import') }}
-            </a>
+            {# aiBlocked (MenuImportPipeline::isAiBlocked()): started once the
+               restaurant could no longer use the AI — nothing was read, so
+               neither the photos nor "try again" are the answer: a plan is. #}
+            {% if aiBlocked %}
+                <div class="import-complete-sub">{{ 'ai_blocked'|trans({}, 'admin_base') }}</div>
+                <a href="{{ path('admin_billing_index') }}" class="btn btn-primary">
+                    {{ 'billing.choose_plan'|trans({}, 'admin_base') }}
+                </a>
+            {% else %}
+                <div class="import-complete-sub">{{ (temporaryFailure ? 'complete.subtitle_failed_temporary' : 'complete.subtitle_failed')|trans({}, 'admin_menu_import') }}</div>
+                <a href="{{ path('admin_menu_import_new') }}" class="btn btn-primary">
+                    {{ 'complete.button_retry'|trans({}, 'admin_menu_import') }}
+                </a>
+            {% endif %}
         {% endif %}
     </div>
 {% endblock %}

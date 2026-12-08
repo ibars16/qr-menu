@@ -15,6 +15,7 @@ use App\Service\MenuImportLanguageNotice;
 use App\Service\MenuImportPdfError;
 use App\Service\MenuImportPdfException;
 use App\Service\MenuImportPdfSplitter;
+use App\Service\MenuImportPipeline;
 use App\Service\MenuImportQuota;
 use App\Service\MenuImportStaleGuard;
 use App\Service\Upload\UploadProfile;
@@ -372,6 +373,9 @@ class MenuImportController extends AbstractController
             // saturated, or the import died on our side (MenuImportStaleGuard):
             // say so instead of blaming the photos.
             'temporaryFailure' => MenuImportStaleGuard::isStalled($batch) || $failedPages !== [] && array_filter($failedPages, static fn (MenuImportPage $p) => !$p->isTemporaryFailure()) === [],
+            // Started once the restaurant could no longer use the AI: nothing
+            // was read — "choose a plan" instead of blaming the photos.
+            'aiBlocked' => MenuImportPipeline::isAiBlocked($batch),
             'totalPageCount' => $batch->getPages()->count(),
             'aiPhotoRemaining' => $aiPhotoRemaining,
             'aiPhotoBox' => $aiPhotoBox,
