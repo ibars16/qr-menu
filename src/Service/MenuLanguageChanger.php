@@ -6,14 +6,12 @@ use App\Entity\Category;
 use App\Entity\CategoryTranslation;
 use App\Entity\Ingredient;
 use App\Entity\IngredientTranslation;
-use App\Entity\MenuImportBatch;
 use App\Entity\OwnerTextTranslation;
 use App\Entity\Product;
 use App\Entity\ProductTag;
 use App\Entity\ProductTagTranslation;
 use App\Entity\ProductTranslation;
 use App\Entity\Restaurant;
-use App\Enum\MenuImportBatchStatus;
 use App\Repository\OwnerTextTranslationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Cache\CacheItemPoolInterface;
@@ -84,22 +82,17 @@ final class MenuLanguageChanger
         private readonly LoggerInterface                $logger,
         private readonly CacheItemPoolInterface         $cache,
         private readonly OwnerTextTranslationPruner     $ownerTextPruner,
+        private readonly MenuImportStaleGuard           $staleGuard,
     ) {}
 
-    /** An import still being read (uploaded / processing, under a day old): its dishes would come in the old language. */
+    /**
+     * An import still being read (uploaded / processing): its dishes would
+     * come in the old language. One without progress for a while is dead
+     * and failed on the way (MenuImportStaleGuard) — it no longer blocks.
+     */
     public function hasImportInProgress(Restaurant $restaurant): bool
     {
-        return (int) $this->em->createQueryBuilder()
-            ->select('COUNT(b.id)')
-            ->from(MenuImportBatch::class, 'b')
-            ->where('b.restaurant = :restaurant')
-            ->andWhere('b.status IN (:statuses)')
-            ->andWhere('b.createdAt > :since')
-            ->setParameter('restaurant', $restaurant)
-            ->setParameter('statuses', [MenuImportBatchStatus::UPLOADED, MenuImportBatchStatus::PROCESSING])
-            ->setParameter('since', new \DateTimeImmutable('-1 day'))
-            ->getQuery()
-            ->getSingleScalarResult() > 0;
+        return $this->staleGuard->hasLiveImport($restaurant);
     }
 
     /**

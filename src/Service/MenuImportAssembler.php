@@ -103,6 +103,16 @@ final class MenuImportAssembler
     {
         $restaurant = $batch->getRestaurant();
 
+        // Taken for dead and failed meanwhile (MenuImportStaleGuard), by
+        // another request — so read from the DB, not this process's copy:
+        // a late process creates nothing and leaves the failure as it is.
+        if ($batch->getId() !== null && $this->em->getConnection()->fetchOne(
+            'SELECT status FROM menu_import_batch WHERE id = ?',
+            [$batch->getId()],
+        ) === MenuImportBatchStatus::FAILED->value) {
+            return new MenuImportAssemblyResult();
+        }
+
         $categoriesCreated = 0;
         $categoriesReused = 0;
         $productsCreated = 0;

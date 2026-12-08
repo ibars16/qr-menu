@@ -16,6 +16,7 @@ use App\Service\MenuImportPdfError;
 use App\Service\MenuImportPdfException;
 use App\Service\MenuImportPdfSplitter;
 use App\Service\MenuImportQuota;
+use App\Service\MenuImportStaleGuard;
 use App\Service\Upload\UploadProfile;
 use App\Service\Upload\UploadValidationError;
 use App\Service\Upload\UploadValidator;
@@ -271,9 +272,11 @@ class MenuImportController extends AbstractController
     }
 
     #[Route('/{id}', name: 'show', requirements: ['id' => '\d{1,9}'], methods: ['GET'])]
-    public function show(MenuImportBatch $batch): Response
+    public function show(MenuImportBatch $batch, MenuImportStaleGuard $staleGuard): Response
     {
         $this->assertOwner($batch);
+        // A dead import (no progress for a while) ends on the "try again" screen.
+        $staleGuard->failIfStale($batch);
 
         if ($this->isTerminal($batch)) {
             return $this->redirectToRoute('admin_menu_import_complete', ['id' => $batch->getId()]);
@@ -285,9 +288,10 @@ class MenuImportController extends AbstractController
     }
 
     #[Route('/{id}/status', name: 'status', requirements: ['id' => '\d{1,9}'], methods: ['GET'])]
-    public function statusJson(MenuImportBatch $batch): JsonResponse
+    public function statusJson(MenuImportBatch $batch, MenuImportStaleGuard $staleGuard): JsonResponse
     {
         $this->assertOwner($batch);
+        $staleGuard->failIfStale($batch);
 
         return $this->json([
             'batchStatus' => $batch->getStatus()->value,
@@ -365,8 +369,9 @@ class MenuImportController extends AbstractController
             'duplicateMore' => max(0, count($duplicateNames) - self::DUPLICATE_NAMES_SHOWN),
             'failedPageCount' => count($failedPages),
             // Every failed photo failed only because the AI service was
-            // saturated: say so instead of blaming the photos.
-            'temporaryFailure' => $failedPages !== [] && array_filter($failedPages, static fn (MenuImportPage $p) => !$p->isTemporaryFailure()) === [],
+            // saturated, or the import died on our side (MenuImportStaleGuard):
+            // say so instead of blaming the photos.
+            'temporaryFailure' => MenuImportStaleGuard::isStalled($batch) || $failedPages !== [] && array_filter($failedPages, static fn (MenuImportPage $p) => !$p->isTemporaryFailure()) === [],
             'totalPageCount' => $batch->getPages()->count(),
             'aiPhotoRemaining' => $aiPhotoRemaining,
             'aiPhotoBox' => $aiPhotoBox,
