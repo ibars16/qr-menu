@@ -50,6 +50,21 @@ class StripeGateway implements StripeGatewayInterface
         return $this->stripe->checkout->sessions->retrieve($id, [], $this->opts())->toArray();
     }
 
+    public function listOpenCheckoutSessions(string $customerId): array
+    {
+        $sessions = [];
+        foreach ($this->stripe->checkout->sessions->all(['customer' => $customerId, 'status' => 'open', 'limit' => 100], $this->opts())->autoPagingIterator() as $session) {
+            $sessions[] = $session->toArray();
+        }
+
+        return $sessions;
+    }
+
+    public function expireCheckoutSession(string $id): void
+    {
+        $this->stripe->checkout->sessions->expire($id, [], $this->opts());
+    }
+
     public function retrieveInvoice(string $id): array
     {
         return $this->stripe->invoices->retrieve($id, [], $this->opts())->toArray();

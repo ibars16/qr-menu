@@ -85,6 +85,7 @@ billing:
     staff_expired: "Demandez au propriétaire de renouveler l'abonnement"
     error: "Impossible de se connecter à Stripe. Veuillez réessayer."
     checkout_no_charge_until: "Aucun prélèvement avant le %date%"
+    checkout_in_progress: "Un paiement est déjà en cours dans un autre onglet. Veuillez patienter quelques secondes, puis rechargez cette page."
     charges_now: "Le paiement a lieu aujourd'hui et votre offre commence maintenant (votre essai gratuit prend fin)."
 
 header:

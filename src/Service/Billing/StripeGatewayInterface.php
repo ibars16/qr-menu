@@ -33,6 +33,16 @@ interface StripeGatewayInterface
     /** @return array<string, mixed> */
     public function retrieveCheckoutSession(string $id): array;
 
+    /**
+     * The customer's Checkout Sessions still open (not paid, not expired).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function listOpenCheckoutSessions(string $customerId): array;
+
+    /** Closes an open Checkout Session: it can no longer be paid. Throws if it isn't open any more. */
+    public function expireCheckoutSession(string $id): void;
+
     /** @return array<string, mixed> */
     public function retrieveInvoice(string $id): array;
 

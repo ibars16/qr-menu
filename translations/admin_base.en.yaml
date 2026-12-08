@@ -85,6 +85,7 @@ billing:
     staff_expired: "Ask the owner to renew the subscription"
     error: "Could not connect to Stripe. Please try again."
     checkout_no_charge_until: "No charge until %date%"
+    checkout_in_progress: "A payment is already in progress in another tab. Please wait a few seconds and reload this page."
     charges_now: "You're charged today and your plan starts now (your free trial ends)."
 
 header:

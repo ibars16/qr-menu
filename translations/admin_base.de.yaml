@@ -85,6 +85,7 @@ billing:
     staff_expired: "Bitten Sie den Inhaber, das Abonnement zu verlängern"
     error: "Verbindung zu Stripe fehlgeschlagen. Bitte versuchen Sie es erneut."
     checkout_no_charge_until: "Keine Abbuchung bis zum %date%"
+    checkout_in_progress: "In einem anderen Tab läuft bereits eine Zahlung. Bitte warten Sie einige Sekunden und laden Sie diese Seite neu."
     charges_now: "Die Abbuchung erfolgt heute und Ihr Tarif beginnt jetzt (Ihre kostenlose Testphase endet)."
 
 header:

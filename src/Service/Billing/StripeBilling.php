@@ -95,6 +95,8 @@ class StripeBilling
             $this->em->flush();
         }
 
+        $this->expireOpenCheckouts($restaurant);
+
         $params = [
             'mode'                => 'subscription',
             'customer'            => $restaurant->getStripeCustomerId(),
@@ -138,6 +140,28 @@ class StripeBilling
         return $this->gateway->forAccount(self::accountOf($customer));
     }
 
+    /**
+     * Before a new checkout: the customer's checkouts still open (another
+     * tab) are closed, so only one can ever be paid — never two
+     * subscriptions. One that can't be closed is most likely being paid
+     * right now: no new checkout then (CheckoutInProgressException). If
+     * two still get through, link() cancels the second subscription.
+     */
+    private function expireOpenCheckouts(Restaurant|Reseller $customer): void
+    {
+        $gateway = $this->gatewayFor($customer);
+        foreach ($gateway->listOpenCheckoutSessions($customer->getStripeCustomerId()) as $session) {
+            try {
+                $gateway->expireCheckoutSession($session['id']);
+            } catch (\Throwable $e) {
+                $this->logger->warning('Open Stripe checkout not expired; new checkout refused', [
+                    $customer instanceof Reseller ? 'reseller' : 'restaurant' => $customer->getId(), 'session' => $session['id'], 'exception' => $e,
+                ]);
+                throw new CheckoutInProgressException('Another checkout of this customer is in progress.', 0, $e);
+            }
+        }
+    }
+
     /** The connected account (a reseller's) a restaurant pays in; null = the platform. */
     private static function accountOf(Restaurant|Reseller $customer): ?string
     {
@@ -179,6 +203,8 @@ class StripeBilling
             $reseller->setStripeCustomerId($this->gateway->createCustomer($user->getEmail(), $reseller->getName(), ['reseller_id' => (string) $reseller->getId()]));
             $this->em->flush();
         }
+
+        $this->expireOpenCheckouts($reseller);
 
         $lineItems = [['price' => $basePriceId, 'quantity' => 1]];
         if (($extra = $this->resellerExtraQuantity($reseller)) > 0) {
@@ -800,7 +826,9 @@ class StripeBilling
         if (self::endedElsewhere($restaurant, $subscription)) {
             return false;
         }
-        $this->link($restaurant, $subscription, $account);
+        if (!$this->link($restaurant, $subscription, $account)) {
+            return false;
+        }
         if (($plan = $this->planFor($subscription, $account !== null)) !== null) {
             $restaurant->setPlan($plan);
         }
@@ -841,7 +869,9 @@ class StripeBilling
             $this->logger->info('Stripe invoice of an ended subscription not applied', ['invoice' => $invoiceId, 'subscription' => $subscriptionId]);
             return;
         }
-        $this->link($restaurant, $subscription, $account);
+        if (!$this->link($restaurant, $subscription, $account)) {
+            return;
+        }
 
         // The trial's 0 € invoice still extends paidUntil to the trial end,
         // but isn't a payment.
@@ -898,18 +928,30 @@ class StripeBilling
         }
     }
 
-    /** @param array<string, mixed> $subscription */
-    private function link(Restaurant|Reseller $restaurant, array $subscription, ?string $account = null): void
+    /**
+     * @param array<string, mixed> $subscription
+     *
+     * @return bool false for a second subscription of a customer already
+     *         linked to another: cancelled, and none of it (plan, period) applied
+     */
+    private function link(Restaurant|Reseller $restaurant, array $subscription, ?string $account = null): bool
     {
         $current = $restaurant->getStripeSubscriptionId();
         if ($current !== null && $current !== $subscription['id']) {
-            // A second live subscription (e.g. two checkout tabs): logged for
-            // the platform owner to cancel by hand in Stripe; the restaurant
-            // keeps pointing at the first one.
-            $this->logger->warning('Second Stripe subscription for one customer', [
-                $restaurant instanceof Reseller ? 'reseller' : 'restaurant' => $restaurant->getId(), 'kept' => $current, 'extra' => $subscription['id'],
-            ]);
-            return;
+            // A second live subscription (two checkout tabs that both got
+            // through expireOpenCheckouts()): cancelled at once so it never
+            // charges again; the customer keeps the first one. Anything it
+            // already charged is refunded by hand in Stripe (the error log).
+            $context = [$restaurant instanceof Reseller ? 'reseller' : 'restaurant' => $restaurant->getId(), 'kept' => $current, 'extra' => $subscription['id']];
+            if (self::collectable($subscription)) {
+                try {
+                    $this->gateway->forAccount($account)->cancelSubscription($subscription['id']);
+                    $this->logger->error('Second Stripe subscription for one customer cancelled; refund any charge by hand', $context);
+                } catch (\Throwable $e) {
+                    $this->logger->error('Second Stripe subscription for one customer NOT cancelled; cancel it by hand in Stripe', $context + ['exception' => $e]);
+                }
+            }
+            return false;
         }
 
         $restaurant->setStripeSubscriptionId($subscription['id']);
@@ -920,6 +962,8 @@ class StripeBilling
         if ($restaurant->getStripeCustomerId() === null && is_string($subscription['customer'] ?? null)) {
             $restaurant->setStripeCustomerId($subscription['customer']);
         }
+
+        return true;
     }
 
     /**

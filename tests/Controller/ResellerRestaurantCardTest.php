@@ -217,7 +217,7 @@ final class ResellerRestaurantCardTest extends WebTestCase
         self::assertArrayNotHasKey('trial_end', $params['subscription_data']);
         self::assertArrayNotHasKey('application_fee_percent', $params['subscription_data']);
         // Customer and session both in the reseller's account.
-        self::assertSame([['createCustomer', $this->account()], ['createCheckoutSession', $this->account()]], FakeStripeGateway::$accountLog);
+        self::assertSame([['createCustomer', $this->account()], ['listOpenCheckoutSessions', $this->account()], ['createCheckoutSession', $this->account()]], FakeStripeGateway::$accountLog);
         $restaurant = $this->reloaded();
         self::assertSame($this->account(), $restaurant->getStripeAccountId());
         self::assertNotNull($restaurant->getStripeCustomerId());

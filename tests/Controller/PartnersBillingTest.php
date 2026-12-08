@@ -208,6 +208,36 @@ final class PartnersBillingTest extends WebTestCase
         ], FakeStripeGateway::$checkoutParams[0]['line_items']);
     }
 
+    /** Two tabs: the reseller's second checkout closes the first one (platform account). */
+    public function testSecondTabExpiresTheFirstCheckout(): void
+    {
+        $this->expire();
+        $crawler = $this->get('/partners');
+        $token = $crawler->filter('#billing-modal input[name="_token"]')->attr('value');
+
+        $this->client->request('POST', '/partners/billing/checkout', ['_token' => $token, 'plan' => 'monthly']);
+        $this->client->request('POST', '/partners/billing/checkout', ['_token' => $token, 'plan' => 'monthly']);
+
+        self::assertCount(2, FakeStripeGateway::$checkoutParams);
+        self::assertSame('expired', FakeStripeGateway::$sessions['cs_fake_1']['status']);
+        self::assertNull(FakeStripeGateway::$sessions['cs_fake_1']['account']);
+        self::assertSame('open', FakeStripeGateway::$sessions['cs_fake_2']['status']);
+    }
+
+    public function testCheckoutBeingPaidInAnotherTabIsNotDuplicated(): void
+    {
+        $this->expire();
+        $crawler = $this->get('/partners');
+        $token = $crawler->filter('#billing-modal input[name="_token"]')->attr('value');
+        $this->client->request('POST', '/partners/billing/checkout', ['_token' => $token, 'plan' => 'monthly']);
+        FakeStripeGateway::$expireFailure = new \RuntimeException('Only Checkout Sessions with status open can be expired.');
+
+        $this->client->request('POST', '/partners/billing/checkout', ['_token' => $token, 'plan' => 'monthly']);
+
+        self::assertResponseRedirects('/partners/billing');
+        self::assertCount(1, FakeStripeGateway::$checkoutParams);
+    }
+
     public function testCheckoutNeedsToken(): void
     {
         $this->client->loginUser($this->resellerUser);

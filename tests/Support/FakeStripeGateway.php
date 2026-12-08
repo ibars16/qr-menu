@@ -74,6 +74,17 @@ class FakeStripeGateway implements StripeGatewayInterface
     /** Thrown by every retrieve*() while set, like the real Stripe client would (e.g. ApiConnectionException). */
     public static ?\Throwable $retrieveFailure = null;
 
+    /**
+     * Checkout Sessions created (createCheckoutSession()): id, customer,
+     * account, status (open → expired by expireCheckoutSession()).
+     *
+     * @var array<string, array{id: string, customer: ?string, account: ?string, status: string}>
+     */
+    public static array $sessions = [];
+
+    /** Makes expireCheckoutSession() throw (the session is being paid in another tab). */
+    public static ?\Throwable $expireFailure = null;
+
     public static function reset(): void
     {
         self::$objects = [];
@@ -92,6 +103,8 @@ class FakeStripeGateway implements StripeGatewayInterface
         self::$fail = false;
         self::$failInvoices = false;
         self::$retrieveFailure = null;
+        self::$sessions = [];
+        self::$expireFailure = null;
     }
 
     public function createCustomer(string $email, string $name, array $metadata): string
@@ -109,8 +122,31 @@ class FakeStripeGateway implements StripeGatewayInterface
         $this->log('createCheckoutSession');
         $this->maybeFail();
         self::$checkoutParams[] = $params;
+        $id = 'cs_fake_' . count(self::$checkoutParams);
+        self::$sessions[$id] = ['id' => $id, 'customer' => $params['customer'] ?? null, 'account' => $this->account, 'status' => 'open'];
 
         return 'https://checkout.stripe.test/session/' . count(self::$checkoutParams);
+    }
+
+    public function listOpenCheckoutSessions(string $customerId): array
+    {
+        $this->log('listOpenCheckoutSessions');
+        $this->maybeFail();
+
+        return array_values(array_filter(
+            self::$sessions,
+            fn (array $session): bool => $session['status'] === 'open' && $session['customer'] === $customerId && $session['account'] === $this->account,
+        ));
+    }
+
+    public function expireCheckoutSession(string $id): void
+    {
+        $this->log('expireCheckoutSession');
+        if (self::$expireFailure !== null) {
+            throw self::$expireFailure;
+        }
+        self::$calls[] = ['expireCheckoutSession', $id, []];
+        self::$sessions[$id]['status'] = 'expired';
     }
 
     public function retrieveCheckoutSession(string $id): array

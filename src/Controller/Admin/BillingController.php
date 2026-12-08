@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\Restaurant;
 use App\Entity\User;
+use App\Service\Billing\CheckoutInProgressException;
 use App\Service\Billing\StripeBilling;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -159,6 +160,11 @@ class BillingController extends AbstractController
                 $this->generateUrl('admin_billing_return', [], UrlGeneratorInterface::ABSOLUTE_URL) . '?session_id={CHECKOUT_SESSION_ID}',
                 $this->generateUrl('admin_menu', [], UrlGeneratorInterface::ABSOLUTE_URL),
             );
+        } catch (CheckoutInProgressException) {
+            // Another tab's checkout is being paid: never a second subscription.
+            $this->addFlash('error', $this->translator->trans('billing.checkout_in_progress', [], 'admin_base'));
+
+            return $this->redirectToRoute('admin_billing_index');
         } catch (\Throwable $e) {
             return $this->stripeFailed($e);
         }

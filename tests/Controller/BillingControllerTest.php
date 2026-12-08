@@ -4,6 +4,7 @@ namespace App\Tests\Controller;
 
 use App\Entity\Restaurant;
 use App\Entity\User;
+use App\Service\Billing\StripeBilling;
 use App\Tests\Support\FakeStripeGateway;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -273,6 +274,70 @@ final class BillingControllerTest extends WebTestCase
         $this->client->followRedirect();
 
         self::assertSelectorTextContains('.flash-error', 'No se pudo conectar con Stripe');
+    }
+
+    /** Two tabs: opening the second checkout closes the first, so only one can be paid. */
+    public function testSecondTabExpiresTheFirstCheckout(): void
+    {
+        $this->client->loginUser($this->owner);
+        $token = $this->checkoutToken($this->client->request('GET', '/admin/menu'));
+
+        $this->client->request('POST', '/admin/billing/checkout', ['_token' => $token, 'plan' => 'monthly']);
+        self::assertResponseStatusCodeSame(303);
+        $this->client->request('POST', '/admin/billing/checkout', ['_token' => $token, 'plan' => 'yearly']);
+        self::assertResponseStatusCodeSame(303);
+
+        self::assertCount(2, FakeStripeGateway::$checkoutParams);
+        self::assertSame(FakeStripeGateway::$checkoutParams[0]['customer'], FakeStripeGateway::$checkoutParams[1]['customer'], 'same Stripe customer');
+        self::assertSame('expired', FakeStripeGateway::$sessions['cs_fake_1']['status']);
+        self::assertSame('open', FakeStripeGateway::$sessions['cs_fake_2']['status']);
+        self::assertSame([['expireCheckoutSession', 'cs_fake_1', []]], FakeStripeGateway::$calls);
+    }
+
+    /** The first tab's checkout can't be closed (it's being paid): no second one, a message instead. */
+    public function testCheckoutBeingPaidInAnotherTabIsNotDuplicated(): void
+    {
+        $this->client->loginUser($this->owner);
+        $token = $this->checkoutToken($this->client->request('GET', '/admin/menu'));
+        $this->client->request('POST', '/admin/billing/checkout', ['_token' => $token, 'plan' => 'monthly']);
+        FakeStripeGateway::$expireFailure = new \RuntimeException('Only Checkout Sessions with status open can be expired.');
+
+        $this->client->request('POST', '/admin/billing/checkout', ['_token' => $token, 'plan' => 'monthly']);
+
+        self::assertResponseRedirects('/admin/billing');
+        self::assertCount(1, FakeStripeGateway::$checkoutParams, 'no second checkout');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.flash-error', 'Tienes un pago en curso en otra pestaña. Espera unos segundos y recarga esta página.');
+    }
+
+    /** Both tabs paid anyway: the second subscription is cancelled at once and none of it applied. */
+    public function testSecondSubscriptionIsCancelledAndNotApplied(): void
+    {
+        $restaurant = $this->managed();
+        $restaurant->markPaid(Restaurant::PLAN_MONTHLY);
+        $restaurant->setStripeCustomerId('cus_two');
+        $restaurant->setStripeSubscriptionId('sub_first');
+        $this->em->flush();
+        $paidUntil = $restaurant->getPaidUntil();
+        $id = $restaurant->getId();
+
+        FakeStripeGateway::subscription('sub_first', $id, 'price_test_monthly', 'cus_two');
+        FakeStripeGateway::subscription('sub_second', $id, 'price_test_yearly', 'cus_two');
+        FakeStripeGateway::$objects['cs_second'] = [
+            'id' => 'cs_second', 'mode' => 'subscription', 'subscription' => 'sub_second', 'client_reference_id' => (string) $id,
+            'status' => 'complete', 'payment_status' => 'paid', 'invoice' => 'in_second',
+        ];
+        FakeStripeGateway::invoice('in_second', 'sub_second', strtotime('+1 year'), 39999, time());
+
+        $billing = static::getContainer()->get(StripeBilling::class);
+        self::assertFalse($billing->syncCheckoutSession('cs_second'));
+        $billing->syncInvoice('in_second');
+
+        self::assertSame([['cancelSubscription', 'sub_second', []]], FakeStripeGateway::$calls, 'cancelled once (the invoice found it already ended)');
+        $restaurant = $this->managed();
+        self::assertSame('sub_first', $restaurant->getStripeSubscriptionId());
+        self::assertSame(Restaurant::PLAN_MONTHLY, $restaurant->getPlan(), 'not the second one\'s yearly plan');
+        self::assertEquals($paidUntil, $restaurant->getPaidUntil(), 'its year not applied');
     }
 
     public function testReturnFromCheckoutSyncsRightAway(): void

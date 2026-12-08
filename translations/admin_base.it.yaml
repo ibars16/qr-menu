@@ -85,6 +85,7 @@ billing:
     staff_expired: "Chiedi al titolare di rinnovare l'abbonamento"
     error: "Impossibile collegarsi a Stripe. Riprova."
     checkout_no_charge_until: "Nessun addebito fino al %date%"
+    checkout_in_progress: "Hai un pagamento in corso in un'altra scheda. Attendi qualche secondo e ricarica questa pagina."
     charges_now: "L'addebito avviene oggi e il tuo piano inizia ora (la tua prova gratuita termina)."
 
 header:

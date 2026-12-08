@@ -5,6 +5,7 @@ namespace App\Controller\Partners;
 use App\Entity\Reseller;
 use App\Entity\Restaurant;
 use App\Entity\User;
+use App\Service\Billing\CheckoutInProgressException;
 use App\Service\Billing\StripeBilling;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -95,6 +96,11 @@ class PartnersBillingController extends AbstractController
                 $this->generateUrl('partners_billing_return', [], UrlGeneratorInterface::ABSOLUTE_URL) . '?session_id={CHECKOUT_SESSION_ID}',
                 $this->generateUrl('partners_index', [], UrlGeneratorInterface::ABSOLUTE_URL),
             );
+        } catch (CheckoutInProgressException) {
+            // Another tab's checkout is being paid: never a second subscription.
+            $this->addFlash('error', $this->translator->trans('billing.checkout_in_progress', [], 'admin_base'));
+
+            return $this->redirectToRoute('partners_billing_index');
         } catch (\Throwable $e) {
             return $this->stripeFailed($e, 'partners_index');
         }
