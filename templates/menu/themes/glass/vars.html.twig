@@ -176,4 +176,24 @@
         --hero-glow: radial-gradient(ellipse at center, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.035) 42%, transparent 72%);
     }
 }
+
+/* Solo Safari iOS: no aplica background-attachment: fixed y estira el
+   degradado a lo largo de toda la página. Capa fija detrás del contenido
+   con el mismo --bg: el degradado queda quieto como en Android. */
+@supports (-webkit-touch-callout: none) {
+    body::before {
+        content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0;
+        height: 100lvh; z-index: -1; pointer-events: none;
+        background: var(--bg);
+    }
+    /* Mismo valor que --hdr-blur de este tema (ver _structure). */
+    body .header, body .cat-tabs { -webkit-backdrop-filter: blur(28px); }
+}
+
+/* Respaldo de --hero-dot sin color-mix() (iOS < 16.2): mismo color al 30%.
+   Una propiedad personalizada siempre es "válida" al leerla, así que una
+   línea anterior no serviría; Chrome y Samsung nunca entran aquí. */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+    :root { --hero-dot: rgba(180,142,240,0.3); }
+}
 </style>

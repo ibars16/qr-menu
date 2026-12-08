@@ -46,6 +46,11 @@
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
+
+        /* Solo Safari iOS: en iOS 100vh ignora las barras del navegador. */
+        @supports (-webkit-touch-callout: none) {
+            body { min-height: 100svh; }
+        }
     </style>
 </head>
 <body>

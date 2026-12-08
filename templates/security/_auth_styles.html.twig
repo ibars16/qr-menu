@@ -210,4 +210,12 @@
         /* Small legal line under the card (_legal_links.html.twig): --tx-sub
            (5.73:1 dark / 5.13:1 light on --bg-page). */
         .wrap { --legal-links-fg: var(--tx-sub); --legal-links-hover: var(--tx-hi); }
+
+        /* Solo Safari iOS (Android no entra). svh: en iOS 100vh ignora las barras
+           del navegador y la tarjeta quedaba baja con scroll de sobra. 16px: por
+           debajo, Safari amplía la página al enfocar el campo. */
+        @supports (-webkit-touch-callout: none) {
+            body { min-height: 100svh; }
+            .field input, .field select { font-size: 16px; }
+        }
     </style>

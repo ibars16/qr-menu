@@ -270,6 +270,13 @@
         @media (max-width: 767px) { .plan-included { grid-template-columns: 1fr; } }
         .plan-charge-now { display: flex; align-items: flex-start; gap: var(--sp-2); margin: var(--sp-3) 0 0; font-size: var(--fs-base); line-height: var(--lh-body); color: var(--tx-1); }
         .plan-charge-now i { flex-shrink: 0; font-size: 16px; margin-top: 2px; color: var(--brand); }
+
+        /* Solo Safari iOS: en iOS 100vh ignora las barras del navegador. */
+        @supports (-webkit-touch-callout: none) {
+            @media (max-width: 767px) {
+                .admin-layout { min-height: calc(100svh - var(--billing-strip-h, 0px)); }
+            }
+        }
     </style>
     {% block stylesheets %}{% endblock %}
     {{ importmap('admin') }}

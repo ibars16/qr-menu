@@ -19,6 +19,12 @@
 
     .mp-confirm { width: 100%; margin-top: 8px; padding: 13px; border: none; border-radius: 12px; background: #C1440E; color: #fff; font-size: 15px; font-weight: 600; letter-spacing: -0.2px; cursor: pointer; }
     .mp-confirm:active { opacity: 0.9; }
+
+    /* Solo Safari iOS: 16px evita el zoom al tocar el selector; el prefijo
+       cubre Safari anterior a 15.4, que no entiende appearance sin -webkit-. */
+    @supports (-webkit-touch-callout: none) {
+        .mp-field select { -webkit-appearance: none; font-size: 16px; }
+    }
 </style>
 
 <div class="mp-overlay" id="mp-overlay" role="dialog" aria-modal="true" aria-labelledby="mp-title">

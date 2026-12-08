@@ -156,4 +156,11 @@
     /* ── Spicy ── */
     --dot-on: #C4A040; --dot-off: rgba(238,224,192,0.14); --spicy-t: #A8966C;
 }
+
+/* Respaldo de --hero-dot sin color-mix() (iOS < 16.2): mismo color al 30%.
+   Una propiedad personalizada siempre es "válida" al leerla, así que una
+   línea anterior no serviría; Chrome y Samsung nunca entran aquí. */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+    :root { --hero-dot: rgba(196,160,64,0.3); }
+}
 </style>

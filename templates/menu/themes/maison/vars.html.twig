@@ -179,4 +179,11 @@
        on the dish sheet's --cb-bg; this is 5.33:1 there, 5.95:1 on --surface. */
     --dot-on: #7A1E28; --dot-off: rgba(36,28,23,0.14); --spicy-t: #6D5D4E;
 }
+
+/* Respaldo de --hero-dot sin color-mix() (iOS < 16.2): mismo color al 30%.
+   Una propiedad personalizada siempre es "válida" al leerla, así que una
+   línea anterior no serviría; Chrome y Samsung nunca entran aquí. */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+    :root { --hero-dot: rgba(122,30,40,0.3); }
+}
 </style>

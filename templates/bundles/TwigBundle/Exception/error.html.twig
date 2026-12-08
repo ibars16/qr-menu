@@ -45,6 +45,11 @@
         }
         .home:hover { background: #e9e5f5; }
         .home:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+        /* Solo Safari iOS: en iOS 100vh ignora las barras del navegador. */
+        @supports (-webkit-touch-callout: none) {
+            body { min-height: 100svh; }
+        }
     </style>
 </head>
 <body>

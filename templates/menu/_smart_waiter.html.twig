@@ -208,6 +208,17 @@
         .sw-send { width: 44px; height: 44px; font-size: 17px; }
         .sw-disclaimer { padding: 0 20px 14px; font-size: 12px; }
     }
+
+    /* Solo Safari iOS (-webkit-touch-callout solo existe en WebKit iOS; Android
+       no entra aquí). 16px: por debajo, Safari amplía la página al enfocar el
+       campo y se queda ampliada. svh: en iOS 100vh ignora las barras del
+       navegador y la cabecera del chat se salía por arriba en iPhones pequeños. */
+    @supports (-webkit-touch-callout: none) {
+        .sw-input { font-size: 16px; }
+        @media (max-width: 767px) {
+            .sw-panel { max-height: calc(100svh - 120px); }
+        }
+    }
 </style>
 
 <div class="sw-widget" id="sw-widget" data-slug="{{ restaurant.slug }}" data-locale="{{ locale }}">

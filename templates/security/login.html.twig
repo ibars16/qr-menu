@@ -234,6 +234,14 @@
         .field input.is-invalid { border-color: var(--brand); }
         /* _legal_links.html.twig: --tx-sub (#a1a1aa / #52525b), 7.72:1 / 6.91:1 on --bg-page. */
         .login-wrap { --legal-links-fg: var(--tx-sub); --legal-links-hover: var(--tx-hi); }
+
+        /* Solo Safari iOS (Android no entra). svh: en iOS 100vh ignora las barras
+           del navegador y la tarjeta quedaba baja con scroll de sobra. 16px: por
+           debajo, Safari amplía la página al enfocar el campo. */
+        @supports (-webkit-touch-callout: none) {
+            body { min-height: 100svh; }
+            .field input, .field select { font-size: 16px; }
+        }
     </style>
 {% endblock %}
 

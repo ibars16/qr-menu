@@ -1700,6 +1700,33 @@
     }
     /* Arabic has no italic: the three italic spots above render upright. */
     :lang(ar) .tagline, :lang(ar) .ft-tagline, :lang(ar) .search-input::placeholder { font-style: normal; }
+
+    /* ── Solo Safari iOS (-webkit-touch-callout solo existe en WebKit iOS; Chrome
+       y Samsung en Android nunca entran en este bloque). ── */
+    @supports (-webkit-touch-callout: none) {
+        /* 16px: por debajo, Safari amplía la página al enfocar el buscador. */
+        .search-input { font-size: 16px; }
+        /* En iOS 88vh se mide sin las barras de Safari: el pie de la hoja podía
+           quedar bajo la barra inferior. ≥640 conserva su 85dvh de arriba. */
+        .dish-modal { max-height: 88svh; }
+        @media (max-width: 639px) {
+            .filters-panel { max-height: 88svh; }
+        }
+        /* Algunas versiones de Safari ignoran -webkit-backdrop-filter cuando el
+           valor es var(): valor literal, el mismo --hdr-blur de los temas
+           (glass, 28px, lo redefine en su vars.html.twig). */
+        .header, .cat-tabs { -webkit-backdrop-filter: blur(20px); }
+    }
+
+    /* ── Respaldo para navegadores sin color-mix() (iOS < 16.2). No vale una
+       línea anterior: con var() dentro, Safari antiguo da la declaración por
+       válida al leerla y al calcularla la anula (fondo transparente), así que
+       la línea anterior nunca llega a aplicarse. Chrome y Samsung soportan
+       color-mix(), así que nunca entran aquí. ── */
+    @supports not (color: color-mix(in srgb, red 50%, blue)) {
+        .banner, .banner-slide { background: var(--surface); border: 1px solid var(--line-soft); }
+        .filters-panel .diet-filter.active { background: var(--surface); }
+    }
 </style>
 <script>
     /* Keeps --header-h (used by .cat-tabs' sticky top and the scroll-margin

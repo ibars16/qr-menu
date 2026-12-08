@@ -1151,3 +1151,12 @@
 }
 .menu-notice i { font-size:var(--fs-sm); line-height:1.2; color:var(--brand); flex-shrink:0; }
 .product-row.inactive .menu-notice { display:none; }
+
+/* Solo Safari iOS (Android no entra): 16px evita que Safari amplíe la
+   página al enfocar estos dos campos, que en móvil se quedaban en 14px. */
+@supports (-webkit-touch-callout: none) {
+    @media (max-width: 767px) {
+        .allergen-override-adder select, .allergen-override-adder input { font-size:16px; }
+    }
+    .ts-wrapper.multi .ts-control input { font-size:16px; }
+}

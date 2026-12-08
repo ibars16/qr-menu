@@ -23,6 +23,11 @@
         }
         .name { font-size: 22px; font-weight: 600; }
         .text { font-size: 15px; color: #b8aed6; }
+
+        /* Solo Safari iOS: en iOS 100vh ignora las barras del navegador. */
+        @supports (-webkit-touch-callout: none) {
+            body { min-height: 100svh; }
+        }
     </style>
 </head>
 <body>
