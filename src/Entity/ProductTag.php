@@ -56,7 +56,7 @@ class ProductTag
     private string $code;
 
     /** True only for the app-curated tags seeded from config/preset_tags.yaml. Immutable — see the class-level docblock. */
-    #[ORM\Column]
+    #[ORM\Column(options: ['default' => false])]
     private bool $isSystem;
 
     #[ORM\Column(length: 50)]

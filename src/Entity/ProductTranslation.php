@@ -32,7 +32,7 @@ class ProductTranslation
     // 'human' (entered/edited in the admin) or 'ai' (machine-translated,
     // permanently cached until the source-locale text changes — see
     // ProductTranslationService / AiProductTranslator).
-    #[ORM\Column(length: 10)]
+    #[ORM\Column(length: 10, options: ['default' => 'human'])]
     private string $source = self::SOURCE_HUMAN;
 
     public function getId(): ?int

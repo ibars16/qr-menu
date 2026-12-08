@@ -28,7 +28,7 @@ class CategoryTranslation
 
     // See ProductTranslation::$source's docblock — same 'human' vs 'ai'
     // distinction, same reason.
-    #[ORM\Column(length: 10)]
+    #[ORM\Column(length: 10, options: ['default' => 'human'])]
     private string $source = self::SOURCE_HUMAN;
 
     public function getId(): ?int

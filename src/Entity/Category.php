@@ -33,7 +33,7 @@ class Category
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?MenuImportBatch $importBatch = null;
 
-    #[ORM\Column]
+    #[ORM\Column(options: ['default' => false])]
     private bool $needsReview = false;
 
     #[ORM\Column(nullable: true)]

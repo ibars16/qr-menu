@@ -207,7 +207,7 @@ class Product
     private ?MenuImportBatch $importBatch = null;
 
     /** True only while this row is AI-extracted and not yet confirmed by the owner. Never true for a manually-created product. */
-    #[ORM\Column]
+    #[ORM\Column(options: ['default' => false])]
     private bool $needsReview = false;
 
     /**

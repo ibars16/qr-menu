@@ -10,6 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
 #[ORM\HasLifecycleCallbacks]
+#[ORM\UniqueConstraint(name: 'uniq_restaurant_stripe_customer', columns: ['stripe_customer_id'])]
 class Restaurant
 {
     use TimestampableTrait;
@@ -98,11 +99,11 @@ class Restaurant
     private ?string $languageChangeTo = null;
 
     /** Language of the Admin Panel UI for this restaurant's staff. Independent from defaultLanguage (public menu). */
-    #[ORM\Column(length: 5)]
+    #[ORM\Column(length: 5, options: ['default' => 'es'])]
     private string $adminLocale = 'es';
 
     /** Visual layout for the public menu. Only 'standard' exists today — see ThemeController::LAYOUTS. */
-    #[ORM\Column(length: 20)]
+    #[ORM\Column(length: 20, options: ['default' => 'standard'])]
     private string $layout = 'standard';
 
     /** Visual theme for the public menu: classic-dark | glass | ocean | noir | forest | maison — see ThemeController::THEMES / MenuController::$validThemes. */
@@ -115,7 +116,7 @@ class Restaurant
      * gates every action on that controller behind this flag, and
      * app:restaurant:set-menus (bin/console) to flip it per restaurant.
      */
-    #[ORM\Column]
+    #[ORM\Column(options: ['default' => false])]
     private bool $setMenusEnabled = false;
 
     /**
@@ -127,7 +128,7 @@ class Restaurant
      * for this restaurant unused, with no explicit cache deletion needed.
      * Never set directly; only ever incremented via bumpMenuContentVersion().
      */
-    #[ORM\Column]
+    #[ORM\Column(options: ['default' => 1])]
     private int $menuContentVersion = 1;
 
     /**

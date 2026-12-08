@@ -5,6 +5,7 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: \App\Repository\ProductTagTranslationRepository::class)]
+#[ORM\UniqueConstraint(name: 'unique_tag_locale', columns: ['tag_id', 'locale'])]
 class ProductTagTranslation
 {
     /** Typed by the owner in the admin (only ever the restaurant's default language). */

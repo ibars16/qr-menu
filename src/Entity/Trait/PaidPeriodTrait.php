@@ -42,8 +42,12 @@ trait PaidPeriodTrait
     #[ORM\Column(type: 'date_immutable', nullable: true)]
     private ?\DateTimeImmutable $lastPaidAt = null;
 
-    /** Stripe customer (cus_…), created on the first checkout and reused afterwards. */
-    #[ORM\Column(length: 255, unique: true, nullable: true)]
+    /**
+     * Stripe customer (cus_…), created on the first checkout and reused
+     * afterwards. Unique: each entity using this trait declares its own
+     * named UniqueConstraint (the names its migrations gave the index).
+     */
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $stripeCustomerId = null;
 
     /**

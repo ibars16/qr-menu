@@ -17,6 +17,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\HasLifecycleCallbacks]
 #[ORM\UniqueConstraint(name: 'UNIQ_reseller_connect_account', columns: ['connect_account_id'])]
 #[ORM\UniqueConstraint(name: 'UNIQ_reseller_signup_code', columns: ['signup_code'])]
+#[ORM\UniqueConstraint(name: 'UNIQ_18015899708DC647', columns: ['stripe_customer_id'])]
 class Reseller
 {
     use TimestampableTrait;
