@@ -101,9 +101,13 @@ providers:
     extra_params:
       reasoning_effort: low
 
+  # Desactivados (revisión antes de producción, 2026-12): la privacidad solo
+  # declara Gemini y Groq como proveedores de IA, y DeepSeek trata los datos en
+  # China. No volver a activar ninguno sin añadirlo antes a privacy/*.html.twig
+  # (secciones de proveedores y transferencias internacionales).
   - id: openrouter-free
     adapter: openai_compatible
-    enabled: true
+    enabled: false
     tier: fast
     priority: 3
     base_url: https://openrouter.ai/api/v1
@@ -114,7 +118,7 @@ providers:
 
   - id: openai-mini
     adapter: openai_compatible
-    enabled: true
+    enabled: false
     tier: capable
     priority: 1
     base_url: https://api.openai.com/v1
@@ -125,7 +129,7 @@ providers:
 
   - id: mistral-large
     adapter: openai_compatible
-    enabled: true
+    enabled: false
     tier: capable
     priority: 2
     base_url: https://api.mistral.ai/v1
@@ -136,7 +140,7 @@ providers:
 
   - id: deepseek-chat
     adapter: openai_compatible
-    enabled: true
+    enabled: false
     tier: capable
     priority: 3
     base_url: https://api.deepseek.com/v1

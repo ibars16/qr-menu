@@ -2,6 +2,7 @@
 
 namespace App\Tests\Service\AI;
 
+use App\Tests\Support\AllAiProvidersEnabled;
 use App\Service\AI\AIProviderFactory;
 use App\Service\AI\AIRequest;
 use App\Service\AI\ChatMessage;
@@ -54,7 +55,7 @@ final class OpenAICompatibleExtraParamsTest extends TestCase
 
             return new MockResponse(json_encode(['choices' => [['message' => ['content' => 'ok']]]]));
         });
-        $provider = (new AIProviderFactory($http, dirname(__DIR__, 3)))->getProviderById($providerId);
+        $provider = (new AIProviderFactory($http, AllAiProvidersEnabled::projectDir()))->getProviderById($providerId);
         self::assertNotNull($provider, "{$providerId} must be configured");
 
         $provider->complete(new AIRequest('system', [new ChatMessage('user', 'hola')], maxTokens: 600, temperature: 0.1));

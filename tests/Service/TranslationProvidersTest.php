@@ -2,6 +2,7 @@
 
 namespace App\Tests\Service;
 
+use App\Tests\Support\AllAiProvidersEnabled;
 use App\Entity\Category;
 use App\Entity\CategoryTranslation;
 use App\Entity\Product;
@@ -261,7 +262,7 @@ final class TranslationProvidersTest extends KernelTestCase
     private function translate(bool $categories = true): void
     {
         $http = new MockHttpClient(fn (string $method, string $url, array $options) => $this->answer($url, $options));
-        $factory = new AIProviderFactory($http, dirname(__DIR__, 2));
+        $factory = new AIProviderFactory($http, AllAiProvidersEnabled::projectDir());
         $router = new AIModelRouter($factory, new NullLogger());
         $container = static::getContainer();
 

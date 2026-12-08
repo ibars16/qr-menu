@@ -2,6 +2,7 @@
 
 namespace App\Tests\Service;
 
+use App\Tests\Support\AllAiProvidersEnabled;
 use App\Service\AI\AIModelRouter;
 use App\Service\AI\AIProviderFactory;
 use App\Service\RouterCategoryTranslator;
@@ -76,7 +77,7 @@ final class TranslationPromptRulesTest extends TestCase
     {
         $_ENV[self::PROVIDERS[$provider][0]] = 'test-key-never-sent';
         $http = new MockHttpClient(fn (string $method, string $url, array $options) => $this->answer($url, $options));
-        $factory = new AIProviderFactory($http, dirname(__DIR__, 2));
+        $factory = new AIProviderFactory($http, AllAiProvidersEnabled::projectDir());
 
         return [new AIModelRouter($factory, new NullLogger()), $factory];
     }

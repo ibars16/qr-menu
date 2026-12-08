@@ -2,6 +2,7 @@
 
 namespace App\Tests\Service;
 
+use App\Tests\Support\AllAiProvidersEnabled;
 use App\Entity\Restaurant;
 use App\Entity\SmartWaiterExchangeLog;
 use App\Repository\AllergenRepository;
@@ -48,7 +49,8 @@ use Symfony\Component\Translation\Translator;
  * unscripted request gets a 500, and no request can reach a real API.
  *
  * Order with those three: simple = Gemini → Groq → OpenAI; complex =
- * OpenAI → Gemini → Groq (AIModelRouter, config/ai_providers.yaml).
+ * OpenAI → Gemini → Groq (AIModelRouter, config/ai_providers.yaml as
+ * AllAiProvidersEnabled serves it: OpenAI is off in production).
  *
  * Replies are scripted per host; for Gemini, "host/model" (e.g.
  * self::GEMINI . '/gemini-flash-latest') scripts one model only, taking
@@ -169,7 +171,7 @@ trait SmartWaiterFakeAiTrait
             ]));
         });
 
-        return new AIProviderFactory($http, dirname(__DIR__, 2));
+        return new AIProviderFactory($http, AllAiProvidersEnabled::projectDir());
     }
 
     private function restaurant(): Restaurant

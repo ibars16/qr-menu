@@ -2,6 +2,7 @@
 
 namespace App\Tests\Service;
 
+use App\Tests\Support\AllAiProvidersEnabled;
 use App\Entity\ProductTag;
 use App\Entity\ProductTagTranslation;
 use App\Entity\Restaurant;
@@ -92,7 +93,7 @@ final class RouterTagTranslatorTest extends KernelTestCase
 
             return new MockResponse(json_encode(['choices' => [['message' => ['content' => $reply]]]]));
         });
-        $factory = new AIProviderFactory($http, dirname(__DIR__, 2));
+        $factory = new AIProviderFactory($http, AllAiProvidersEnabled::projectDir());
         $labels = new RouterLabelTranslator(new AIModelRouter($factory, new NullLogger()), $factory, new NullLogger());
 
         return new RouterTagTranslator($labels);
