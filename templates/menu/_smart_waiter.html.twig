@@ -212,11 +212,29 @@
     /* Solo Safari iOS (-webkit-touch-callout solo existe en WebKit iOS; Android
        no entra aquí). 16px: por debajo, Safari amplía la página al enfocar el
        campo y se queda ampliada. svh: en iOS 100vh ignora las barras del
-       navegador y la cabecera del chat se salía por arriba en iPhones pequeños. */
+       navegador y la cabecera del chat se salía por arriba en iPhones pequeños.
+       Hasta 480px: panel a pantalla completa, sin márgenes ni esquinas, con
+       alto y posición de la parte visible (--sw-vv-h / --sw-vv-top, que pone
+       el script con visualViewport): el teclado de iOS no encoge la pantalla
+       y, sin esto, tapaba la caja de escribir. Detrás, mientras el chat está
+       abierto, un fondo fijo de 100lvh del color del panel: la barra inferior
+       de Safari es transparente y dejaba ver la carta a través. */
     @supports (-webkit-touch-callout: none) {
         .sw-input { font-size: 16px; }
-        @media (max-width: 767px) {
+        @media (min-width: 481px) and (max-width: 767px) {
             .sw-panel { max-height: calc(100svh - 120px); }
+        }
+        @media (max-width: 480px) {
+            .sw-panel, [dir="rtl"] .sw-panel {
+                top: var(--sw-vv-top, 0px); bottom: auto; left: 0; right: 0;
+                height: var(--sw-vv-h, 100svh); max-height: none;
+                border-radius: 0; border-width: 0; box-shadow: none;
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+            .sw-widget.sw-open::before {
+                content: ''; position: fixed; top: 0; left: 0; right: 0; height: 100lvh;
+                background: var(--cb-bg, var(--surface));
+            }
         }
     }
 </style>
@@ -259,6 +277,42 @@
 
     let opened = false;
     let sending = false;
+
+    // Solo Safari iOS (misma detección que el CSS) y solo hasta 480px: el
+    // panel sigue a la parte visible de la pantalla mientras está abierto,
+    // para quedar encima del teclado. Android y escritorio no entran aquí.
+    const iosVV = window.visualViewport && window.CSS && CSS.supports('-webkit-touch-callout', 'none')
+        ? window.visualViewport : null;
+    const phoneMq = window.matchMedia('(max-width: 480px)');
+    let vvHeight = 0;
+    function fitToVisualViewport() {
+        if (!phoneMq.matches) {
+            panel.style.removeProperty('--sw-vv-h');
+            panel.style.removeProperty('--sw-vv-top');
+            return;
+        }
+        panel.style.setProperty('--sw-vv-h', iosVV.height + 'px');
+        panel.style.setProperty('--sw-vv-top', iosVV.offsetTop + 'px');
+        // Al abrirse el teclado el panel encoge: el último mensaje, a la vista.
+        if (iosVV.height !== vvHeight) {
+            vvHeight = iosVV.height;
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+    }
+    function trackVisualViewport(on) {
+        if (!iosVV) return;
+        if (on) {
+            vvHeight = 0;
+            iosVV.addEventListener('resize', fitToVisualViewport);
+            iosVV.addEventListener('scroll', fitToVisualViewport);
+            fitToVisualViewport();
+        } else {
+            iosVV.removeEventListener('resize', fitToVisualViewport);
+            iosVV.removeEventListener('scroll', fitToVisualViewport);
+            panel.style.removeProperty('--sw-vv-h');
+            panel.style.removeProperty('--sw-vv-top');
+        }
+    }
 
     function getConversationId() {
         return sessionStorage.getItem('sw_conv_' + slug);
@@ -363,6 +417,7 @@
         widget.classList.toggle('sw-open', opened);
         bubble.setAttribute('aria-expanded', opened ? 'true' : 'false');
         bubble.classList.remove('has-badge');
+        trackVisualViewport(opened);
         if (opened) {
             if (!messagesEl.dataset.greeted) {
                 appendMessage('assistant', SW_STRINGS.greeting);
