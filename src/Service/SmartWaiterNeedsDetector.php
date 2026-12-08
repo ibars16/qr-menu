@@ -170,11 +170,12 @@ final class SmartWaiterNeedsDetector
 
     /**
      * @param list<string> $customerMessages
+     * @param \DateTimeImmutable|null $until Smart Waiter's total limit (AIModelRouter::route())
      *
      * @return array{0: ?CustomerNeeds, 1: list<AIProviderAttempt>, 2: ?string} the needs — null when every
      *   provider failed or answered something invalid —, the failed attempts, and the customer's language (language())
      */
-    public function detect(array $customerMessages, ?string $previousReply): array
+    public function detect(array $customerMessages, ?string $previousReply, ?\DateTimeImmutable $until = null): array
     {
         $result = $this->router->route(
             $this->request($customerMessages, $previousReply),
@@ -182,6 +183,7 @@ final class SmartWaiterNeedsDetector
             rejectCutOff: true,
             tryFirst: $this->providerFactory->getSmartWaiterFirst(),
             accept: fn (AIResponse $response) => $this->parse($response->content) !== null,
+            until: $until,
         );
 
         if (!$result->isSuccess()) {

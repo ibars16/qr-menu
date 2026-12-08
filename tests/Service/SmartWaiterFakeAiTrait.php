@@ -55,8 +55,11 @@ use Symfony\Component\Translation\Translator;
  * Replies are scripted per host; for Gemini, "host/model" (e.g.
  * self::GEMINI . '/gemini-flash-latest') scripts one model only, taking
  * precedence over the plain host — two Gemini models share one host.
- * Every request records its host, model and timeout too. A scripted
- * [null, 429] answers that HTTP status instead (e.g. Groq's rate limit).
+ * Every request records its host, model, timeout and max_duration too. A
+ * scripted [null, 429] answers that HTTP status instead (e.g. Groq's rate
+ * limit). With $fakeClock, $secondsPerRequest makes a host slow: the clock
+ * moves on that much, and past the request's max_duration it's cut off
+ * there with a transport error, as HttpClient does.
  *
  * The needs detection (SmartWaiterNeedsDetector's small call, told apart
  * by its instruction's start) is answered separately so the main call's
@@ -108,6 +111,15 @@ trait SmartWaiterFakeAiTrait
     /** SmartWaiterDishRefs' logger in service() — set it before service() to read what was discarded. */
     private ?\Psr\Log\LoggerInterface $dishRefsLogger = null;
 
+    /** The clock of service() (its 25 s limit); a MockClock set before service() lets a test move time on. */
+    private ?\Psr\Clock\ClockInterface $fakeClock = null;
+
+    /** @var array<string, float> host => seconds the fake clock moves on while that provider "answers" (a slow AI; needs $fakeClock) */
+    private array $secondsPerRequest = [];
+
+    /** When set before service(): the "camarero caído" alert really goes out, into this transport. */
+    private ?TransportInterface $alertTransport = null;
+
     private function fakeAiSetUp(): void
     {
         foreach (self::KEYS as $name => $value) {
@@ -136,7 +148,7 @@ trait SmartWaiterFakeAiTrait
             $model = $host === self::GEMINI
                 ? (preg_match('#/models/([^:/]+):generateContent#', $url, $m) === 1 ? $m[1] : '')
                 : (string) ($body['model'] ?? '');
-            $entry = ['host' => $host, 'model' => $model, 'timeout' => isset($options['timeout']) ? (float) $options['timeout'] : null, 'body' => $body];
+            $entry = ['host' => $host, 'model' => $model, 'timeout' => isset($options['timeout']) ? (float) $options['timeout'] : null, 'maxDuration' => isset($options['max_duration']) && $options['max_duration'] > 0 ? (float) $options['max_duration'] : null, 'body' => $body];
             $system = $host === self::GEMINI ? ($body['systemInstruction']['parts'][0]['text'] ?? '') : ($body['messages'][0]['content'] ?? '');
             if (str_starts_with($system, SmartWaiterNeedsDetector::PROMPT_START)) {
                 $this->detections[] = $entry;
@@ -146,6 +158,14 @@ trait SmartWaiterFakeAiTrait
                 $this->requests[] = $entry;
                 $script = &$this->replies;
                 $default = null;
+            }
+            if (isset($this->secondsPerRequest[$host]) && $this->fakeClock !== null) {
+                // Slower than its max_duration: cut off there, as HttpClient does (a transport error).
+                if ($entry['maxDuration'] !== null && $this->secondsPerRequest[$host] > $entry['maxDuration']) {
+                    $this->fakeClock->sleep($entry['maxDuration']);
+                    throw new \Symfony\Component\HttpClient\Exception\TransportException(sprintf('Max duration was reached for "%s".', $url));
+                }
+                $this->fakeClock->sleep($this->secondsPerRequest[$host]);
             }
             $key = isset($script[$host . '/' . $model]) ? $host . '/' . $model : $host;
             $reply = isset($script[$key]) ? (array_shift($script[$key]) ?? $default) : $default;
@@ -219,15 +239,18 @@ trait SmartWaiterFakeAiTrait
             }
         });
 
+        $clock = $this->fakeClock ?? new \Symfony\Component\Clock\NativeClock();
+
         return new SmartWaiterService(
             $this->requestBuilder(),
-            new AIModelRouter($factory, new NullLogger()),
+            new AIModelRouter($factory, new NullLogger(), $clock),
             $factory,
             $this->store,
-            // No from address: the failure alert sends nothing.
+            // No from address (unless $alertTransport): the failure alert sends nothing.
             new SmartWaiterFailureAlertMailer(
-                $this->createStub(TransportInterface::class), new NullLogger(), '', '',
-                new Translator('es'), new \App\Service\AdminLocaleResolver(dirname(__DIR__, 2)), new ArrayAdapter(), new \Symfony\Component\Clock\NativeClock(),
+                $this->alertTransport ?? $this->createStub(TransportInterface::class), new NullLogger(),
+                $this->alertTransport !== null ? 'no-reply@example.test' : '', $this->alertTransport !== null ? 'platform@example.test' : '',
+                new Translator('es'), new \App\Service\AdminLocaleResolver(dirname(__DIR__, 2)), new ArrayAdapter(), $clock,
                 Brand::name(),
             ),
             $em,
@@ -235,6 +258,7 @@ trait SmartWaiterFakeAiTrait
             $this->needsDetector($factory),
             $this->staffNote(),
             new SmartWaiterDishRefs($this->dishRefsLogger ?? new NullLogger()),
+            $clock,
         );
     }
 
@@ -253,7 +277,7 @@ trait SmartWaiterFakeAiTrait
 
     private function needsDetector(AIProviderFactory $factory): SmartWaiterNeedsDetector
     {
-        return new SmartWaiterNeedsDetector(new AIModelRouter($factory, new NullLogger()), $factory, new NullLogger());
+        return new SmartWaiterNeedsDetector(new AIModelRouter($factory, new NullLogger(), $this->fakeClock), $factory, new NullLogger());
     }
 
     /** The detector's JSON, as a model would answer it ("language" only when given: it is optional). */

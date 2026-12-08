@@ -2,7 +2,10 @@
 
 namespace App\Service\AI;
 
+use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Clock\NativeClock;
+use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 
 /**
  * Tries providers in tier order for the given complexity, catching
@@ -19,10 +22,18 @@ use Psr\Log\LoggerInterface;
  */
 final class AIModelRouter
 {
+    /** With $until: not worth starting another provider with less time than this left. */
+    public const MIN_SECONDS_PER_PROVIDER = 1.0;
+
+    private readonly ClockInterface $clock;
+
     public function __construct(
         private readonly AIProviderFactory $providerFactory,
         private readonly LoggerInterface $logger,
-    ) {}
+        ?ClockInterface $clock = null,
+    ) {
+        $this->clock = $clock ?? new NativeClock();
+    }
 
     /**
      * $rejectCutOff: an answer that didn't end normally
@@ -44,10 +55,18 @@ final class AIModelRouter
      * provider failing (AIFailureReason::INVALID_RESPONSE) and the next one
      * is tried — e.g. SmartWaiterNeedsDetector's JSON that doesn't validate.
      *
+     * $until: the whole chain ends by then (Smart Waiter's total limit,
+     * SmartWaiterService::MAX_SECONDS). Each provider may take only the
+     * time left (AIRequest::$maxDuration); with less than
+     * MIN_SECONDS_PER_PROVIDER left no other one starts — the chain stops
+     * there, as failed (AIFailureReason::TIMEOUT). A request cut off by
+     * that limit (a transport error, not an AIProviderException) is that
+     * provider failing too. Null by default: no total limit.
+     *
      * @param list<string>                     $tryFirst
      * @param (\Closure(AIResponse): bool)|null $accept
      */
-    public function route(AIRequest $request, string $complexity, bool $rejectCutOff = false, array $tryFirst = [], ?\Closure $accept = null): AIRouterResult
+    public function route(AIRequest $request, string $complexity, bool $rejectCutOff = false, array $tryFirst = [], ?\Closure $accept = null, ?\DateTimeImmutable $until = null): AIRouterResult
     {
         $providers = $this->providerFactory->getAvailableProviders();
         $primary = $complexity === 'complex' ? $providers['capable'] : $providers['fast'];
@@ -55,8 +74,18 @@ final class AIModelRouter
 
         $attempts = [];
         foreach (self::order([...$primary, ...$secondary], $tryFirst) as $provider) {
+            $providerRequest = $request;
+            if ($until !== null) {
+                $left = $this->secondsLeft($until);
+                if ($left < self::MIN_SECONDS_PER_PROVIDER) {
+                    $attempts[] = new AIProviderAttempt($provider->getId(), AIFailureReason::TIMEOUT, 'out of time: the whole chain\'s limit was reached before ' . $provider->getId());
+                    $this->logger->warning('AI chain out of time, no more providers tried', ['next' => $provider->getId()]);
+                    break;
+                }
+                $providerRequest = self::withMaxDuration($request, $left);
+            }
             try {
-                $response = $provider->complete($request);
+                $response = $provider->complete($providerRequest);
                 if ($rejectCutOff && !$response->endedNormally()) {
                     $attempts[] = new AIProviderAttempt(
                         $response->providerId,
@@ -87,6 +116,18 @@ final class AIModelRouter
                     'reason' => $e->reason->value,
                     'message' => $e->getMessage(),
                 ]);
+            } catch (TransportExceptionInterface $e) {
+                // Only with $until: its max_duration surfaces as a transport error.
+                if ($until === null) {
+                    throw $e;
+                }
+                $reason = $this->secondsLeft($until) < self::MIN_SECONDS_PER_PROVIDER ? AIFailureReason::TIMEOUT : AIFailureReason::NETWORK_ERROR;
+                $attempts[] = new AIProviderAttempt($provider->getId(), $reason, $provider->getId() . ' transport error: ' . $e->getMessage());
+                $this->logger->warning('AI provider failed, trying next', [
+                    'provider' => $provider->getId(),
+                    'reason' => $reason->value,
+                    'message' => $e->getMessage(),
+                ]);
             }
         }
 
@@ -95,6 +136,29 @@ final class AIModelRouter
         }
 
         return new AIRouterResult(null, $attempts);
+    }
+
+    private function secondsLeft(\DateTimeImmutable $until): float
+    {
+        return ((float) $until->format('U.u')) - ((float) $this->clock->now()->format('U.u'));
+    }
+
+    /** $request, taking at most $seconds (or less, if it already had a shorter limit). */
+    private static function withMaxDuration(AIRequest $request, float $seconds): AIRequest
+    {
+        $seconds = round($seconds, 1);
+        if ($request->maxDuration !== null && $request->maxDuration <= $seconds) {
+            return $request;
+        }
+
+        return new AIRequest(
+            systemPrompt: $request->systemPrompt,
+            messages: $request->messages,
+            maxTokens: $request->maxTokens,
+            temperature: $request->temperature,
+            maxDuration: $seconds,
+            timeout: $request->timeout,
+        );
     }
 
     /**

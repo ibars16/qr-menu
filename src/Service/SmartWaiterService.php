@@ -9,6 +9,7 @@ use App\Service\AI\AIProviderAttempt;
 use App\Service\AI\AIProviderFactory;
 use App\Service\AI\ChatMessage;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 
 /**
  * Orchestrates one chat exchange end to end: load short-term memory, find
@@ -18,6 +19,11 @@ use Doctrine\ORM\EntityManagerInterface;
  * provider, add the fixed staff sentence when the customer has an allergy
  * (SmartWaiterStaffNote), remember the exchange (cache) and log it (DB,
  * aggregated only).
+ *
+ * Both AI calls together — every provider of the detection and of the
+ * answer — take at most MAX_SECONDS: past it the chain stops and the
+ * customer gets the usual error, exactly as if every provider had failed
+ * (fail(): same message, same "camarero caído" alert).
  *
  * The restaurant passed in must already be resolved server-side by the
  * caller (SmartWaiterController, from the URL slug) — this class never
@@ -38,11 +44,16 @@ final class SmartWaiterService
         private readonly SmartWaiterNeedsDetector $needsDetector,
         private readonly SmartWaiterStaffNote $staffNote,
         private readonly SmartWaiterDishRefs $dishRefs,
+        private readonly ClockInterface $clock,
     ) {}
+
+    /** The whole exchange's AI (needs detection + answer, every provider tried) ends by then. */
+    public const MAX_SECONDS = 25;
 
     /** @return array{conversationId: string, reply: ?string, dishIds: list<int>, error: bool} */
     public function reply(Restaurant $restaurant, string $locale, string $currency, ?string $conversationId, string $userMessage): array
     {
+        $until = $this->clock->now()->modify('+' . self::MAX_SECONDS . ' seconds');
         $conversationId ??= $this->conversationStore->newConversationId();
         $restaurantId = $restaurant->getId();
 
@@ -59,6 +70,7 @@ final class SmartWaiterService
         [$detected, $detectionAttempts, $language] = $this->needsDetector->detect(
             [...$this->conversationStore->getPendingDetection($conversationId, $restaurantId), $userMessage],
             $this->conversationStore->getLastReply($conversationId, $restaurantId),
+            $until,
         );
         if ($detected === null) {
             // The safe side: never answer with dishes without having checked
@@ -82,7 +94,8 @@ final class SmartWaiterService
         // kept in the history — the next provider answers instead.
         // tryFirst: Smart Waiter's own order (config/ai_providers.yaml's
         // smart_waiter_first), simple and complex alike.
-        $result = $this->router->route($aiRequest, $complexity, rejectCutOff: true, tryFirst: $this->providerFactory->getSmartWaiterFirst());
+        // until: what's left of MAX_SECONDS after the detection.
+        $result = $this->router->route($aiRequest, $complexity, rejectCutOff: true, tryFirst: $this->providerFactory->getSmartWaiterFirst(), until: $until);
 
         if (!$result->isSuccess()) {
             return $this->fail($restaurant, $log, $result->attempts, $conversationId, $userChatMessage, pendingDetection: false);
@@ -130,7 +143,8 @@ final class SmartWaiterService
     }
 
     /**
-     * Every provider failed — at the needs detection or at the answer.
+     * Every provider failed — at the needs detection or at the answer — or
+     * MAX_SECONDS ran out.
      *
      * @param list<AIProviderAttempt> $attempts
      *
