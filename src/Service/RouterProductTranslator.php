@@ -43,8 +43,9 @@ final class RouterProductTranslator implements ProductTranslatorInterface, Indep
         AIModelRouter     $router,
         AIProviderFactory $providerFactory,
         LoggerInterface   $logger,
+        ?TranslationAiCallMeter $meter = null,
     ) {
-        $this->caller = new TranslationAiCaller($router, $providerFactory, $logger);
+        $this->caller = new TranslationAiCaller($router, $providerFactory, $logger, $meter);
     }
 
     public function withIndependentReview(): static

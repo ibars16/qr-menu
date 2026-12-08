@@ -67,8 +67,8 @@ final class AiTagTranslator
         }
 
         foreach (array_chunk($toSend, self::BATCH, true) as $batch) {
-            if ($deadline?->isPassed()) {
-                $this->logger->info('Tag translation: out of time, the rest is left for the next visit.', [
+            if ($deadline !== null && !$deadline->startBatch()) {
+                $this->logger->info('Tag translation: out of time (or of call budget), the rest is left for the next visit.', [
                     'restaurantId' => $restaurant->getId(),
                     'locale'       => $locale,
                 ]);

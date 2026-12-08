@@ -42,9 +42,10 @@ final class RouterLabelTranslator
         private readonly AIProviderFactory $providerFactory,
         LoggerInterface                    $logger,
         ?callable                          $sleeper = null,
+        ?TranslationAiCallMeter            $meter = null,
     ) {
         $this->sleeper = $sleeper ?? static fn (int $seconds) => sleep($seconds);
-        $this->caller  = new TranslationAiCaller($router, $providerFactory, $logger);
+        $this->caller  = new TranslationAiCaller($router, $providerFactory, $logger, $meter);
     }
 
     /**

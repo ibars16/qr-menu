@@ -13,10 +13,10 @@ use App\Service\AiAccess;
 use App\Service\CategoryTranslationService;
 use App\Service\CurrencyConverter;
 use App\Service\MenuPreferencesResolver;
+use App\Service\MenuTranslationWarmer;
 use App\Service\OwnerTextTranslationService;
 use App\Service\ProductAllergenResolver;
 use App\Service\ProductEffectiveTags;
-use App\Service\ProductTranslationService;
 use App\Service\TagTranslationService;
 use App\Service\TranslationDeadline;
 use App\Service\WarmTranslationLock;
@@ -38,6 +38,7 @@ class MenuController extends AbstractController
 
     public function __construct(
         private readonly AdminLocaleResolver $adminLocaleResolver,
+        private readonly MenuTranslationWarmer $menuTranslationWarmer,
     ) {
     }
 
@@ -162,12 +163,7 @@ class MenuController extends AbstractController
         string $slug,
         Request $request,
         RestaurantRepository $restaurantRepo,
-        ProductRepository $productRepo,
-        ProductTranslationService $productTranslationService,
-        CategoryTranslationService $categoryTranslationService,
         MenuPreferencesResolver $menuPreferencesResolver,
-        OwnerTextTranslationService $ownerTextTranslationService,
-        TagTranslationService $tagTranslationService,
         ClockInterface $clock,
         WarmTranslationLock $lock,
         #[Autowire(service: 'limiter.menu_warm_ip')] RateLimiterFactoryInterface $ipLimiter,
@@ -198,28 +194,8 @@ class MenuController extends AbstractController
         }
 
         try {
-            // Owner texts first: few, short, at the top of the menu.
-            $ownerTextTranslationService->translateMissingTexts($restaurant, $locale, $deadline);
-
-            $categoryTranslationService->resolveForMenu(
-                $restaurant,
-                $restaurant->getCategories()->filter(fn($c) => $c->isActive())->toArray(),
-                $locale,
-                deadline: $deadline,
-            );
-
-            // Tags: every tag still missing in $locale, batch by batch.
-            $tagTranslationService->translateMissing($restaurant, $locale, $deadline);
-
-            $productTranslationService->resolveForMenu(
-                $restaurant,
-                array_values(array_filter($productRepo->findActiveForRestaurant($restaurant), static fn ($p) => $p->isShownOnMenu())),
-                $locale,
-                $deadline,
-            );
-
-            // Last: ingredient names, seen only in a dish's detail.
-            $ownerTextTranslationService->translateMissingIngredientNames($restaurant, $locale, $deadline);
+            // Owner texts, categories, tags, dishes, ingredient names last.
+            $this->menuTranslationWarmer->warm($restaurant, $locale, $deadline);
         } finally {
             $lock->release($restaurant->getId(), $locale);
         }
@@ -364,11 +340,7 @@ class MenuController extends AbstractController
         // with only an English name is translated into the default language
         // too (see OwnerTextTranslationService).
         if ($request->query->get('mtw') !== '1'
-            && (($locale !== $restaurant->getDefaultLanguage()
-                    && ($productRepo->hasAnyMissingTranslation($restaurant, $locale)
-                        || $categoryTranslationService->hasAnyMissing($restaurant, $activeCategoriesForCheck, $locale, $cacheKeyPrefix)
-                        || $tagTranslationService->hasAnyMissing($restaurant, $locale, $cacheKeyPrefix)))
-                || $ownerTextTranslationService->hasAnyMissing($restaurant, $locale))
+            && $this->menuTranslationWarmer->hasAnyMissing($restaurant, $locale, $activeCategoriesForCheck, $cacheKeyPrefix)
         ) {
             $nextParams        = $request->query->all();
             $nextParams['mtw'] = '1';

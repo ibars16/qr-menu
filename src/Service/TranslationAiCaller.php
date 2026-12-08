@@ -3,6 +3,8 @@
 namespace App\Service;
 
 use App\Service\AI\AIModelRouter;
+use App\Service\AI\AIFailureReason;
+use App\Service\AI\AIProviderAttempt;
 use App\Service\AI\AIProviderException;
 use App\Service\AI\AIProviderFactory;
 use App\Service\AI\AIRequest;
@@ -43,6 +45,8 @@ final class TranslationAiCaller implements TranslationAiCallerInterface
         private readonly AIModelRouter     $router,
         private readonly AIProviderFactory $providerFactory,
         private readonly LoggerInterface   $logger,
+        /** Answered calls and "rate limited everywhere", for app:translations:complete (see TranslationAiCallMeter). */
+        private readonly ?TranslationAiCallMeter $meter = null,
     ) {}
 
     /** @return array{content: string, provider: string}|null */
@@ -51,12 +55,16 @@ final class TranslationAiCaller implements TranslationAiCallerInterface
         $request = self::request($systemPrompt, $userContent, $maxTokens);
 
         $freeProvider = $this->providerFactory->getProviderById('groq-llama');
+        $freeRateLimited = false;
         if ($freeProvider !== null) {
             try {
                 $response = $freeProvider->complete($request);
+                $this->meter?->recordAnswered();
 
                 return $this->unlessCutOff($response);
             } catch (AIProviderException $e) {
+                $this->meterFailure($e->reason);
+                $freeRateLimited = $e->reason === AIFailureReason::RATE_LIMITED;
                 $this->logger->warning('groq-llama call failed, falling back to AIModelRouter', [
                     'reason'  => $e->reason->value,
                     'message' => $e->getMessage(),
@@ -65,8 +73,37 @@ final class TranslationAiCaller implements TranslationAiCallerInterface
         }
 
         $result = $this->router->route($request, 'complex');
+        foreach ($result->attempts as $attempt) {
+            $this->meterFailure($attempt->reason);
+        }
+        if ($result->isSuccess()) {
+            $this->meter?->recordAnswered();
 
-        return $result->isSuccess() ? $this->unlessCutOff($result->response) : null;
+            return $this->unlessCutOff($result->response);
+        }
+
+        // Every provider tried said "rate limited" (none answered, none failed otherwise).
+        $routerRateLimited = $result->attempts !== [] && array_filter(
+            $result->attempts,
+            static fn (AIProviderAttempt $attempt) => $attempt->reason !== AIFailureReason::RATE_LIMITED,
+        ) === [];
+        if ($routerRateLimited && ($freeProvider === null || $freeRateLimited)) {
+            $this->meter?->recordRateLimitedEverywhere();
+        }
+
+        return null;
+    }
+
+    /**
+     * A failed call that still got an answer — cut off, or with no usable
+     * text (HTTP 200 all the same) — is paid, so it counts as answered. A
+     * rate limit, HTTP error, timeout or network error doesn't.
+     */
+    private function meterFailure(AIFailureReason $reason): void
+    {
+        if (in_array($reason, [AIFailureReason::CUT_OFF, AIFailureReason::INVALID_RESPONSE], true)) {
+            $this->meter?->recordAnswered();
+        }
     }
 
     /** @return array{content: string, provider: string}|null null when the answer didn't end normally */
@@ -104,7 +141,9 @@ final class TranslationAiCaller implements TranslationAiCallerInterface
             }
             try {
                 $response = $provider->complete(self::request($systemPrompt, $userContent, $maxTokens, round($left, 1)));
+                $this->meter?->recordAnswered();
             } catch (AIProviderException $e) {
+                $this->meterFailure($e->reason);
                 $this->logger->warning('Independent translation review: provider failed, trying the next one.', [
                     'provider' => $provider->getId(),
                     'reason'   => $e->reason->value,

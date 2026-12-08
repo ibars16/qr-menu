@@ -176,8 +176,8 @@ final class OwnerTextTranslationService implements ResetInterface
     private function translateInBatches(Restaurant $restaurant, string $locale, array $sources, int $size, ?TranslationDeadline $deadline): void
     {
         foreach (array_chunk($sources, $size) as $batch) {
-            if ($deadline?->isPassed()) {
-                $this->logger->info('Owner text translation: out of time, the rest is left for the next visit.', [
+            if ($deadline !== null && !$deadline->startBatch()) {
+                $this->logger->info('Owner text translation: out of time (or of call budget), the rest is left for the next visit.', [
                     'restaurantId' => $restaurant->getId(),
                     'locale'       => $locale,
                 ]);
