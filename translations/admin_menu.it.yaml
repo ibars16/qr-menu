@@ -27,6 +27,7 @@ common:
 empty:
     title: Il tuo menu è vuoto
     subtitle: 'Crea la tua prima categoria (Antipasti, Pizze, Dolci…) e poi aggiungi i tuoi piatti. Oppure importa l''intero menu da una foto o da un PDF con l''IA.'
+    subtitle_staff: 'Crea la tua prima categoria (Antipasti, Pizze, Dolci…) e poi aggiungi i tuoi piatti.'
     import_ai: Importa menu con IA
     create_first_category: Crea la prima categoria
 

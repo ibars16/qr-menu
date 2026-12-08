@@ -17,11 +17,13 @@
             {{ 'sort.open'|trans({}, 'admin_menu') }}
         </button>
     {% endif %}
-    {# Same AI purple as the empty state's import button (.btn-ai, _styles_controls): #a09aee on #2a2060 5.67:1, hover #c0baff on #342870 6.96:1. #}
+    {# Same AI purple as the empty state's import button (.btn-ai, _styles_controls): #a09aee on #2a2060 5.67:1, hover #c0baff on #342870 6.96:1. Owner only: staff never use the AI. #}
+    {% if is_granted('ROLE_OWNER') %}
     <button class="btn btn-ai" onclick="UI.openAiImport()">
         <i class="ti ti-sparkles" aria-hidden="true"></i>
         {{ 'action.import_ai'|trans({}, 'admin_menu') }}
     </button>
+    {% endif %}
     <button class="btn btn-primary" onclick="ProductUI.openNewProduct(null)">
         <i class="ti ti-plus" aria-hidden="true"></i>
         {{ 'modal.product.new_title'|trans({}, 'admin_menu') }}
@@ -503,12 +505,14 @@
                 <span class="empty-icon">🍽️</span>
                 <div class="empty-title">{{ 'empty.title'|trans({}, 'admin_menu') }}</div>
                 <div class="empty-sub">
-                    {{ 'empty.subtitle'|trans({}, 'admin_menu') }}
+                    {{ (is_granted('ROLE_OWNER') ? 'empty.subtitle' : 'empty.subtitle_staff')|trans({}, 'admin_menu') }}
                 </div>
                 <div class="empty-btns">
+                    {% if is_granted('ROLE_OWNER') %}
                     <button class="btn btn-ai" onclick="UI.openAiImport()">
                         <i class="ti ti-sparkles" aria-hidden="true"></i> {{ 'empty.import_ai'|trans({}, 'admin_menu') }}
                     </button>
+                    {% endif %}
                     <button class="btn btn-primary" onclick="UI.openNewCategory()">
                         <i class="ti ti-folder-plus" aria-hidden="true"></i> {{ 'empty.create_first_category'|trans({}, 'admin_menu') }}
                     </button>
@@ -537,11 +541,13 @@
                                         title="{{ 'category.edit_title'|trans({}, 'admin_menu') }}">
                                     <i class="ti ti-edit" aria-hidden="true"></i>
                                 </button>
+                                {% if is_granted('ROLE_OWNER') %}
                                 <button class="icon-btn danger"
                                         onclick="deleteCategory({{ category.id }}, '{{ catName|e('js') }}', {{ category.products|length }}, this)"
                                         title="{{ 'category.delete_title'|trans({}, 'admin_menu') }}">
                                     <i class="ti ti-trash" aria-hidden="true"></i>
                                 </button>
+                                {% endif %}
                             </div>
                         </div>
 

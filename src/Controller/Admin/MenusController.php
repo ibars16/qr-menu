@@ -230,6 +230,7 @@ class MenusController extends AbstractController
     }
 
     /** Deletes every fixed-price menu — cascades their sections/dishes, same as MenuAdminController::deleteCategory(). Ordinary categories are untouched. */
+    #[IsGranted('ROLE_OWNER')]
     #[Route('/menus/delete-all', name: 'menus_delete_all', methods: ['POST'])]
     public function deleteAll(EntityManagerInterface $em): JsonResponse
     {

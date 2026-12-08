@@ -39,9 +39,11 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * this deployment yet). The status page (show()) polls statusJson() while
  * processing runs, then the browser is sent to complete() once the batch
  * reaches a terminal state.
+ *
+ * Owner-only, the whole import (it's all AI): staff never use the AI.
  */
 #[Route('/admin/menu/import', name: 'admin_menu_import_')]
-#[IsGranted('ROLE_STAFF')]
+#[IsGranted('ROLE_OWNER')]
 class MenuImportController extends AbstractController
 {
     /** Photos + PDF pages together, per upload. */

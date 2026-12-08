@@ -39,6 +39,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * Route names stay under admin_product_ / admin_menu_ so EmptyMenuRedirect
  * lets them through with an empty carta.
+ *
+ * Everything that uses the AI (and its drafts) is owner-only: staff edit
+ * dishes but never use the AI. revert() stays open to staff (no AI).
  */
 #[Route('/admin', name: 'admin_')]
 #[IsGranted('ROLE_STAFF')]
@@ -56,6 +59,7 @@ class DishPhotoController extends AbstractController
     ) {
     }
 
+    #[IsGranted('ROLE_OWNER')]
     #[Route('/products/ai-photo/generate', name: 'product_ai_photo_generate', methods: ['POST'])]
     #[RequiresAi(AiAccess::PHOTOS)]
     public function generate(Request $request): JsonResponse
@@ -92,6 +96,7 @@ class DishPhotoController extends AbstractController
     }
 
     /** "Mejorar con IA": the dish's photo retouched and put on it at once (same quota as generate()). */
+    #[IsGranted('ROLE_OWNER')]
     #[Route('/products/{id}/ai-photo/enhance', name: 'product_ai_photo_enhance', methods: ['POST'], requirements: ['id' => '\d{1,9}'])]
     #[RequiresAi(AiAccess::PHOTOS)]
     public function enhance(Product $product): JsonResponse
@@ -133,6 +138,7 @@ class DishPhotoController extends AbstractController
         return $this->json(['image' => $product->getImage(), 'videoClip' => null, 'imageSource' => null, 'canRevert' => false]);
     }
 
+    #[IsGranted('ROLE_OWNER')]
     #[Route('/products/ai-photo/draft/{token}', name: 'product_ai_photo_draft', methods: ['GET'])]
     public function draft(string $token): Response
     {
@@ -149,6 +155,7 @@ class DishPhotoController extends AbstractController
         return $response;
     }
 
+    #[IsGranted('ROLE_OWNER')]
     #[Route('/products/{id}/image/ai', name: 'product_ai_photo_apply', methods: ['POST'], requirements: ['id' => '\d{1,9}'])]
     public function apply(Product $product, Request $request): JsonResponse
     {
@@ -169,6 +176,7 @@ class DishPhotoController extends AbstractController
         return $this->json(['image' => $filename, 'videoClip' => null, 'imageSource' => Product::IMAGE_SOURCE_AI, 'canRevert' => false]);
     }
 
+    #[IsGranted('ROLE_OWNER')]
     #[Route('/menu/import/{id}/photos/step', name: 'menu_import_photos_step', methods: ['POST'], requirements: ['id' => '\d{1,9}'])]
     #[RequiresAi(AiAccess::PHOTOS)]
     public function importStep(MenuImportBatch $importBatch, Request $request): JsonResponse
@@ -186,6 +194,7 @@ class DishPhotoController extends AbstractController
         ]);
     }
 
+    #[IsGranted('ROLE_OWNER')]
     #[Route('/menu/import/{id}/photos/dismiss', name: 'menu_import_photos_dismiss', methods: ['POST'], requirements: ['id' => '\d{1,9}'])]
     public function importDismiss(MenuImportBatch $importBatch, Request $request): Response
     {

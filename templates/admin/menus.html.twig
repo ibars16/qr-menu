@@ -6,9 +6,11 @@
 
 {% block header_actions %}
     {% if menus|length > 0 %}
+        {% if is_granted('ROLE_OWNER') %}
         <button class="btn btn-danger" onclick="deleteAllMenus()">
             <i class="ti ti-trash" aria-hidden="true"></i> {{ 'action.delete_all'|trans({}, 'admin_menus') }}
         </button>
+        {% endif %}
     {% endif %}
     <button class="btn btn-primary" onclick="UI.openNew()">
         <i class="ti ti-plus" aria-hidden="true"></i> {{ 'action.new_menu'|trans({}, 'admin_menus') }}
@@ -186,11 +188,13 @@
                                title="{{ 'action.edit_menu'|trans({}, 'admin_menus') }}" aria-label="{{ 'action.edit_menu'|trans({}, 'admin_menus') }}">
                                 <i class="ti ti-edit" aria-hidden="true"></i>
                             </a>
+                            {% if is_granted('ROLE_OWNER') %}
                             <button class="icon-btn danger"
                                     onclick="deleteMenu({{ menu.id }}, '{{ menuName|e('js') }}', {{ dishCount }}, this)"
                                     title="{{ 'action.delete_menu'|trans({}, 'admin_menus') }}" aria-label="{{ 'action.delete_menu'|trans({}, 'admin_menus') }}">
                                 <i class="ti ti-trash" aria-hidden="true"></i>
                             </button>
+                            {% endif %}
                         </div>
                     </div>
                 {% endfor %}

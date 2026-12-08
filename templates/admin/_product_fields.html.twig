@@ -236,8 +236,9 @@
                     {# "Generar con IA" — a draft from the dish's name and
                        description; the dish only gets it on Guardar (see
                        AiPhoto in _product_js.html.twig, DishPhotoController).
-                       Not shown without GEMINI_IMAGE_API_KEY (ai_photo_available). #}
-                    {% set aiPhotoAvailable = ai_photo_available() %}
+                       Not shown without GEMINI_IMAGE_API_KEY (ai_photo_available),
+                       nor to staff: only the owner uses the AI (DishPhotoController). #}
+                    {% set aiPhotoAvailable = ai_photo_available() and is_granted('ROLE_OWNER') %}
                     {# Not paid yet: photos left of ai_photo_trial_limit(); 0 → button off
                        (with a card set: "cuando empiece tu plan", no "Elegir plan").
                        Paid: no counter; only once this month's are used up, the

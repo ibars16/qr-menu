@@ -205,6 +205,7 @@ class TagsController extends AbstractController
     }
 
     /** Deletes every non-system tag — system tags stay protected, same as delete() above. */
+    #[IsGranted('ROLE_OWNER')]
     #[Route('/tags/delete-all', name: 'tags_delete_all', methods: ['POST'])]
     public function deleteAll(EntityManagerInterface $em): JsonResponse
     {

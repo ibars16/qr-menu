@@ -6,9 +6,11 @@
 
 {% block header_actions %}
     {% if categories|length > 0 %}
+        {% if is_granted('ROLE_OWNER') %}
         <button class="btn btn-danger" onclick="deleteAllCategories()">
             <i class="ti ti-trash" aria-hidden="true"></i> {{ 'action.delete_all'|trans({}, 'admin_categories') }}
         </button>
+        {% endif %}
     {% endif %}
     <button class="btn btn-primary" onclick="UI.openNew()">
         <i class="ti ti-plus" aria-hidden="true"></i> {{ 'action.new_category'|trans({}, 'admin_categories') }}
@@ -181,11 +183,13 @@
                                     title="{{ 'action.edit_name'|trans({}, 'admin_categories') }}" aria-label="{{ 'action.edit_name'|trans({}, 'admin_categories') }}">
                                 <i class="ti ti-edit" aria-hidden="true"></i>
                             </button>
+                            {% if is_granted('ROLE_OWNER') %}
                             <button class="icon-btn danger"
                                     onclick="deleteCat({{ category.id }}, '{{ catName|e('js') }}', {{ productCount }}, this)"
                                     title="{{ 'action.delete'|trans({}, 'admin_categories') }}" aria-label="{{ 'action.delete_category'|trans({}, 'admin_categories') }}">
                                 <i class="ti ti-trash" aria-hidden="true"></i>
                             </button>
+                            {% endif %}
                         </div>
                     </div>
                 {% endfor %}

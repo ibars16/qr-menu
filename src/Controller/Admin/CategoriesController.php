@@ -122,6 +122,7 @@ class CategoriesController extends AbstractController
     }
 
     /** Deletes every ordinary (non-fixed-price) category — cascades to their Products, translations, etc. Fixed-price menus are untouched; see MenusController for their own delete-all. */
+    #[IsGranted('ROLE_OWNER')]
     #[Route('/categories/delete-all', name: 'categories_delete_all', methods: ['POST'])]
     public function deleteAll(EntityManagerInterface $em, MenuImportReview $importReview): JsonResponse
     {

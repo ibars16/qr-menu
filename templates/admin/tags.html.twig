@@ -5,10 +5,12 @@
 
 {% block header_actions %}
     {% if customTagsCount > 0 %}
+        {% if is_granted('ROLE_OWNER') %}
         <button class="btn btn-danger" onclick="deleteAllTags()">
             <i class="ti ti-trash" aria-hidden="true"></i>
             {{ 'action.delete_all'|trans({}, 'admin_tags') }}
         </button>
+        {% endif %}
     {% endif %}
     <button class="btn btn-primary" onclick="UI.openNew()">
         <i class="ti ti-plus" aria-hidden="true"></i>

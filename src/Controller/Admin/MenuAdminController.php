@@ -198,7 +198,8 @@ class MenuAdminController extends AbstractController
             'missingPhotoCount'  => $missingPhotoCount,
             'notOnMenuCount'     => $notOnMenuCount,
             // "Esta carta parece estar en {idioma}…": one per import (MenuImportLanguageNotice).
-            'importLanguageNotices' => array_map(static fn (array $n) => [
+            // Both start the AI ("Traducir al…", photos): owner-only, so not shown to staff.
+            'importLanguageNotices' => !$this->isGranted('ROLE_OWNER') ? [] : array_map(static fn (array $n) => [
                 'batch'     => $n['batch'],
                 'remaining' => $n['remaining'],
                 'productIds' => $n['productIds'],
@@ -206,7 +207,7 @@ class MenuAdminController extends AbstractController
                 'main'      => LanguageChangeController::languageName($restaurant->getDefaultLanguage(), $restaurant->getAdminLocale()),
             ], $importLanguageNotice->noticesFor($restaurant)),
             // "Fotos con IA a medias": imports whose AI photos were started and left.
-            'aiPhotoNotices' => $aiPhotoBatch->noticesFor($restaurant),
+            'aiPhotoNotices' => $this->isGranted('ROLE_OWNER') ? $aiPhotoBatch->noticesFor($restaurant) : [],
         ]);
     }
 
@@ -295,6 +296,7 @@ class MenuAdminController extends AbstractController
         return $this->json(['active' => $category->isActive()]);
     }
 
+    #[IsGranted('ROLE_OWNER')]
     #[Route('/categories/{id}/delete', name: 'category_delete', requirements: ['id' => '\d{1,9}'], methods: ['POST'])]
     public function deleteCategory(Category $category, EntityManagerInterface $em, MenuImportReview $importReview): JsonResponse
     {
@@ -1279,6 +1281,7 @@ class MenuAdminController extends AbstractController
         if ('dev' !== $this->kernelEnvironment) {
             throw $this->createNotFoundException();
         }
+        $this->denyAccessUnlessGranted('ROLE_OWNER');
 
         $restaurant = $this->restaurant();
 

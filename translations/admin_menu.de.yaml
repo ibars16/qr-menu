@@ -27,6 +27,7 @@ common:
 empty:
     title: Ihre Speisekarte ist leer
     subtitle: 'Erstellen Sie Ihre erste Kategorie (Vorspeisen, Pizzen, Desserts…) und fügen Sie dann Ihre Gerichte hinzu. Oder importieren Sie die gesamte Speisekarte per Foto oder PDF mit KI.'
+    subtitle_staff: 'Legen Sie Ihre erste Kategorie an (Vorspeisen, Pizzen, Desserts…) und fügen Sie dann Ihre Gerichte hinzu.'
     import_ai: Speisekarte mit KI importieren
     create_first_category: Erste Kategorie erstellen
 
