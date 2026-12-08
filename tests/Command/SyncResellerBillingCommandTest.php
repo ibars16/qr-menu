@@ -130,6 +130,29 @@ final class SyncResellerBillingCommandTest extends WebTestCase
         self::assertCount(1, self::updates());
     }
 
+    /** Its own card renewal failed (Stripe retrying): its restaurants keep being charged for the 3 days of grace. */
+    public function testResellerInItsCardRenewalGraceIsNotPausedUntilItEnds(): void
+    {
+        $this->restaurant('Sync Billing Test Card', 'sub_sync_card');
+        $this->em->clear();
+        $reseller = $this->em->find(Reseller::class, $this->reseller->getId());
+        (new \ReflectionProperty(Reseller::class, 'paidUntil'))->setValue($reseller, new \DateTimeImmutable('today -2 days'));
+        $reseller->setStripeSubscriptionId('sub_sync_reseller');
+        $this->em->flush();
+
+        $tester = $this->runSync();
+        $tester->assertCommandIsSuccessful();
+        self::assertSame([], self::updates(), 'within the grace: nothing paused');
+        self::assertStringNotContainsString('vencido', $tester->getDisplay());
+
+        $reseller = $this->em->find(Reseller::class, $this->reseller->getId());
+        (new \ReflectionProperty(Reseller::class, 'paidUntil'))->setValue($reseller, new \DateTimeImmutable('today -4 days'));
+        $this->em->flush();
+
+        $this->runSync();
+        self::assertSame([['sub_sync_card', ['pause_collection' => ['behavior' => 'void']]]], self::updates(), 'paused once the grace is over');
+    }
+
     public function testUpToDateResellerResumesWithoutNewPeriodWhileStillCovered(): void
     {
         $this->restaurant('Sync Billing Test Covered', 'sub_sync_covered', 'today +5 days', paused: true);

@@ -21,12 +21,19 @@ trait PaidPeriodTrait
      */
     public const LIST_EXPIRING_SOON_DAYS = 3;
 
+    /**
+     * Days a card renewal that failed (Stripe still retrying: past_due) keeps
+     * everything on after paidUntil. See isInCardRenewalGrace().
+     */
+    public const CARD_RENEWAL_GRACE_DAYS = 3;
+
     /** How far each plan extends paidUntil (keys: PLAN_MONTHLY, PLAN_YEARLY — a trait constant can't refer to self::). */
     public const PLAN_MONTHS = ['monthly' => 1, 'yearly' => 12];
 
     /**
      * The only thing that decides whether the customer is active: expired
-     * = paidUntil before today (so paidUntil itself is still an active day).
+     * = paidUntil before today (so paidUntil itself is still an active day),
+     * plus the card-renewal grace (isInCardRenewalGrace()).
      * Afterwards it only moves via markPaid() / deactivateNow() from the
      * platform panel (Platform\PlatformController) and the Stripe sync.
      * "Today" is the PHP default timezone (UTC).
@@ -71,9 +78,53 @@ trait PaidPeriodTrait
         return $this->paidUntil;
     }
 
+    /**
+     * Off: its paidUntil passed and no card-renewal grace is left
+     * (isOwnPeriodExpired()). Restaurant adds its own reasons (archived,
+     * its reseller expired).
+     */
     public function isExpired(?\DateTimeImmutable $today = null): bool
     {
+        return $this->isOwnPeriodExpired($today);
+    }
+
+    /**
+     * Only its own paidUntil (plus the card-renewal grace): for a
+     * restaurant whatever its reseller or archiving say — the status the
+     * reseller manages for it in /partners.
+     */
+    public function isOwnPeriodExpired(?\DateTimeImmutable $today = null): bool
+    {
+        return $this->isPeriodExpired($today) && !$this->isInCardRenewalGrace($today);
+    }
+
+    /** paidUntil before today, grace or not (paidUntil itself is still an active day). */
+    protected function isPeriodExpired(?\DateTimeImmutable $today = null): bool
+    {
         return $this->paidUntil < ($today ?? new \DateTimeImmutable('today'));
+    }
+
+    /**
+     * paidUntil passed, but it pays by card and its renewal simply hasn't
+     * gone through yet (failed, Stripe retrying): still on until paidUntil
+     * + CARD_RENEWAL_GRACE_DAYS. A live Stripe subscription that isn't set
+     * to cancel only ever leaves paidUntil behind that way — a paid renewal
+     * moves it forward (invoice.paid). Never for the trial or a reseller
+     * that never paid (lastPaidAt null), payments by hand (no
+     * subscription), a cancelled one (stripeCancelPending: it ends on
+     * paidUntil) or Desactivar / Archivar (they end the subscription
+     * first, StripeBilling::cancelNow()). Same for a restaurant and a
+     * reseller.
+     */
+    public function isInCardRenewalGrace(?\DateTimeImmutable $today = null): bool
+    {
+        $today = $today ?? new \DateTimeImmutable('today');
+
+        return $this->hasLiveSubscription()
+            && !$this->isStripeCancelPending()
+            && $this->getLastPaidAt() !== null
+            && $this->isPeriodExpired($today)
+            && $this->getPaidUntil()->modify('+' . self::CARD_RENEWAL_GRACE_DAYS . ' days') >= $today;
     }
 
     /**
