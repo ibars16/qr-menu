@@ -48,12 +48,14 @@ use Symfony\Component\Console\Output\OutputInterface;
  * again; the run itself always ends OK.
  *
  * Safety net: at most --monthly-calls AI calls per restaurant and calendar
- * month from this command (TranslationAiUsageCounter). Only calls a
+ * month (TranslationAiUsageCounter), counted together with the loading
+ * screen's (same cap, MONTHLY_CALLS). Only calls a
  * provider ANSWERED count (TranslationAiCallMeter) — a cut-off or useless
  * answer too, it's paid; a rate limit or network error doesn't. A batch
  * that could go over (TranslationDeadline::CALLS_PER_BATCH) isn't started;
  * the restaurant then waits for next month, logged once per run. The
- * loading screen is neither counted nor capped.
+ * loading screen's 10-minute pause after a failure (WarmTranslationCooldown)
+ * doesn't apply here.
  *
  * When one call finds every provider rate limited (Groq and the whole
  * fallback chain), the run stops there — no more batches nor pairs, logged
@@ -88,7 +90,7 @@ final class CompleteTranslationsCommand extends Command
         $this
             ->addOption('max-pairs', null, InputOption::VALUE_REQUIRED, 'Max restaurant+language pairs translated this run', 5)
             ->addOption('seconds', null, InputOption::VALUE_REQUIRED, 'No new pair or AI batch after this many seconds', 120)
-            ->addOption('monthly-calls', null, InputOption::VALUE_REQUIRED, 'Max AI calls per restaurant and month from this command', 1500)
+            ->addOption('monthly-calls', null, InputOption::VALUE_REQUIRED, 'Max AI calls per restaurant and month (the loading screen\'s included)', TranslationAiUsageCounter::MONTHLY_CALLS)
             ->addOption('restaurant', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Only this restaurant id (repeatable)');
     }
 

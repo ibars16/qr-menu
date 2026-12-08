@@ -45,12 +45,32 @@ final class TranslationAiCaller implements TranslationAiCallerInterface
         private readonly AIModelRouter     $router,
         private readonly AIProviderFactory $providerFactory,
         private readonly LoggerInterface   $logger,
-        /** Answered calls and "rate limited everywhere", for app:translations:complete (see TranslationAiCallMeter). */
+        /** Answered calls, failures and "rate limited everywhere" (see TranslationAiCallMeter). */
         private readonly ?TranslationAiCallMeter $meter = null,
     ) {}
 
-    /** @return array{content: string, provider: string}|null */
+    /**
+     * No usable answer — every provider failed or was rate limited, an
+     * answer cut off, or an error thrown on the way (a network error) — is
+     * marked on the meter as a failure (the loading screen's pause,
+     * WarmTranslationCooldown).
+     *
+     * @return array{content: string, provider: string}|null
+     */
     public function complete(string $systemPrompt, string $userContent, int $maxTokens): ?array
+    {
+        $result = null;
+        try {
+            return $result = $this->completeOnce($systemPrompt, $userContent, $maxTokens);
+        } finally {
+            if ($result === null) {
+                $this->meter?->recordFailed();
+            }
+        }
+    }
+
+    /** @return array{content: string, provider: string}|null */
+    private function completeOnce(string $systemPrompt, string $userContent, int $maxTokens): ?array
     {
         $request = self::request($systemPrompt, $userContent, $maxTokens);
 
@@ -90,7 +110,6 @@ final class TranslationAiCaller implements TranslationAiCallerInterface
         if ($routerRateLimited && ($freeProvider === null || $freeRateLimited)) {
             $this->meter?->recordRateLimitedEverywhere();
         }
-
         return null;
     }
 

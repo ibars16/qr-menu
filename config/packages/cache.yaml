@@ -22,3 +22,6 @@ framework:
         pools:
             cache.menu_warm_limiter:
                 adapter: cache.app
+            # The loading screen's 10-minute pause after a failed translation (WarmTranslationCooldown).
+            cache.warm_translation_cooldown:
+                adapter: cache.app

@@ -90,6 +90,7 @@ final class TranslationAiCallMeterTest extends TestCase
         self::assertNotNull($result);
         self::assertSame(1, $meter->answered());
         self::assertFalse($meter->isRateLimitedEverywhere());
+        self::assertFalse($meter->hasFailed());
     }
 
     public function testACutOffAnswerIsNotUsedButCounts(): void
@@ -98,6 +99,7 @@ final class TranslationAiCallMeterTest extends TestCase
 
         self::assertNull($result);
         self::assertSame(1, $meter->answered(), 'answered with 200: paid');
+        self::assertTrue($meter->hasFailed(), 'no usable answer');
     }
 
     public function testAnAnswerWithNoUsableTextCounts(): void
@@ -115,6 +117,7 @@ final class TranslationAiCallMeterTest extends TestCase
         self::assertNotNull($result);
         self::assertSame(1, $meter->answered(), 'only Gemini');
         self::assertFalse($meter->isRateLimitedEverywhere());
+        self::assertFalse($meter->hasFailed(), 'Gemini answered');
     }
 
     public function testEveryProviderRateLimitedIsMarked(): void
@@ -124,6 +127,7 @@ final class TranslationAiCallMeterTest extends TestCase
         self::assertNull($result);
         self::assertSame(0, $meter->answered());
         self::assertTrue($meter->isRateLimitedEverywhere());
+        self::assertTrue($meter->hasFailed());
     }
 
     public function testAnHttpErrorIsNeitherCountedNorRateLimited(): void
@@ -133,6 +137,7 @@ final class TranslationAiCallMeterTest extends TestCase
         self::assertNull($result);
         self::assertSame(0, $meter->answered());
         self::assertFalse($meter->isRateLimitedEverywhere(), 'Groq failed otherwise, not only 429s');
+        self::assertTrue($meter->hasFailed());
     }
 
     public function testANetworkErrorDoesNotCount(): void
@@ -147,5 +152,6 @@ final class TranslationAiCallMeterTest extends TestCase
 
         self::assertSame(0, $meter->answered());
         self::assertFalse($meter->isRateLimitedEverywhere());
+        self::assertTrue($meter->hasFailed(), 'also when the error goes up');
     }
 }

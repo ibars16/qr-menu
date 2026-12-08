@@ -465,8 +465,23 @@ final class CompleteTranslationsCommandTest extends WebTestCase
         self::assertSame(['2026-12' => 1500, '2027-01' => 10], $this->usage($id));
     }
 
-    /** Cap: the loading screen is neither counted nor capped. */
-    public function testTheLoadingScreenIsNotCounted(): void
+    /** Cap: the loading screen's answered calls count in the same monthly cap. */
+    public function testTheLoadingScreenIsCounted(): void
+    {
+        $id = $this->makeRestaurant();
+        $slug = $this->em->find(Restaurant::class, $id)->getSlug();
+
+        $this->client->request('POST', '/r/' . $slug . '/warm-translations?lang=de');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame(self::COMPLETE, $this->counts($id, 'de'));
+        $answered = 2 * (count($this->dishAi->calls) + count($this->labelAi->calls));
+        self::assertGreaterThan(0, $answered);
+        self::assertSame([$this->clock->now()->format('Y-m') => $answered], $this->usage($id), 'counted like the cron\'s');
+    }
+
+    /** Cap: at the cap the loading screen doesn't call the AI; the menu shows as it is. */
+    public function testTheLoadingScreenIsCappedToo(): void
     {
         $id = $this->makeRestaurant();
         $slug = $this->em->find(Restaurant::class, $id)->getSlug();
@@ -475,7 +490,8 @@ final class CompleteTranslationsCommandTest extends WebTestCase
         $this->client->request('POST', '/r/' . $slug . '/warm-translations?lang=de');
 
         self::assertResponseIsSuccessful();
-        self::assertSame(self::COMPLETE, $this->counts($id, 'de'), 'translated although the cron cap is used up');
+        self::assertSame([], $this->dishAi->calls, 'no AI');
+        self::assertSame([], $this->labelAi->calls, 'no AI');
         self::assertSame([$this->clock->now()->format('Y-m') => 1500], $this->usage($id), 'nothing added');
     }
 

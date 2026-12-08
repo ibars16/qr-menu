@@ -6,12 +6,18 @@ use Doctrine\DBAL\Connection;
 use Psr\Clock\ClockInterface;
 
 /**
- * The monthly count of the AI calls app:translations:complete made for each
- * restaurant (translation_ai_usage, see TranslationAiUsage). Plain SQL, so
- * the command's EntityManager::clear() between pairs never touches it.
+ * The monthly count of the translation AI calls made for each restaurant
+ * (translation_ai_usage, see TranslationAiUsage): by app:translations:complete
+ * and by the loading screen (MenuController::warmTranslations()), one shared
+ * cap of MONTHLY_CALLS. Only answered calls count (TranslationAiCallMeter).
+ * Plain SQL, so the command's EntityManager::clear() between pairs never
+ * touches it.
  */
 final class TranslationAiUsageCounter
 {
+    /** The cap per restaurant and calendar month, command and loading screen together (--monthly-calls overrides it for a run). */
+    public const MONTHLY_CALLS = 1500;
+
     public function __construct(
         private readonly Connection     $connection,
         private readonly ClockInterface $clock,

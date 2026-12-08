@@ -18,11 +18,15 @@ use App\Service\OwnerTextTranslationService;
 use App\Service\ProductAllergenResolver;
 use App\Service\ProductEffectiveTags;
 use App\Service\TagTranslationService;
+use App\Service\TranslationAiCallMeter;
+use App\Service\TranslationAiUsageCounter;
 use App\Service\TranslationDeadline;
+use App\Service\WarmTranslationCooldown;
 use App\Service\WarmTranslationLock;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Clock\ClockInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -157,6 +161,12 @@ class MenuController extends AbstractController
      * shows the menu anyway) and one visit at a time per restaurant +
      * language (WarmTranslationLock: a second one waits for the first,
      * within the same deadline, and only does what's still missing).
+     *
+     * And capped like app:translations:complete: its answered AI calls
+     * count in the same monthly cap per restaurant (TranslationAiUsageCounter);
+     * at the cap, no AI — the screen shows the menu as it is. After a failure
+     * (an error, or the AI failing or rate limited) the pair isn't tried
+     * again from here for 10 minutes (WarmTranslationCooldown).
      */
     #[Route('/r/{slug}/warm-translations', name: 'menu_warm_translations', methods: ['POST'])]
     public function warmTranslations(
@@ -168,6 +178,10 @@ class MenuController extends AbstractController
         WarmTranslationLock $lock,
         #[Autowire(service: 'limiter.menu_warm_ip')] RateLimiterFactoryInterface $ipLimiter,
         AiAccess $aiAccess,
+        TranslationAiUsageCounter $usage,
+        TranslationAiCallMeter $meter,
+        WarmTranslationCooldown $cooldown,
+        LoggerInterface $logger,
     ): JsonResponse {
         $deadline = TranslationDeadline::in($clock, TranslationDeadline::WARM_SECONDS);
         if (!$ipLimiter->create($request->getClientIp() ?? '')->consume()->isAccepted()) {
@@ -187,17 +201,45 @@ class MenuController extends AbstractController
             return $this->json(['ok' => false], 400);
         }
 
-        // Another visit already translating it: wait for it (it stores as
-        // it goes), never past the deadline. Out of time → no AI at all.
-        if (!$lock->acquire($restaurant->getId(), $locale, $deadline)) {
+        $restaurantId = $restaurant->getId();
+        // Failed a moment ago: not again from here for a while (the cron still tries).
+        if ($cooldown->isActive($restaurantId, $locale)) {
             return $this->json(['ok' => true]);
         }
 
+        // The monthly cap shared with app:translations:complete: only
+        // batches that still fit start, and at the cap none at all.
+        $month = $usage->currentMonth();
+        $meter->reset();
+        $deadline = $deadline->withCallBudget(TranslationAiUsageCounter::MONTHLY_CALLS - $usage->used($restaurantId, $month), $meter);
+        if ($deadline->isOutOfCalls()) {
+            return $this->json(['ok' => true]);
+        }
+
+        // Another visit already translating it: wait for it (it stores as
+        // it goes), never past the deadline. Out of time → no AI at all.
+        if (!$lock->acquire($restaurantId, $locale, $deadline)) {
+            return $this->json(['ok' => true]);
+        }
+
+        $failed = false;
         try {
             // Owner texts, categories, tags, dishes, ingredient names last.
             $this->menuTranslationWarmer->warm($restaurant, $locale, $deadline);
+        } catch (\Throwable $e) {
+            $failed = true;
+            $logger->warning('Loading screen translation failed; not retried from it for 10 minutes.', [
+                'restaurantId' => $restaurantId,
+                'locale'       => $locale,
+                'exception'    => $e,
+            ]);
         } finally {
-            $lock->release($restaurant->getId(), $locale);
+            $lock->release($restaurantId, $locale);
+            $usage->add($restaurantId, $month, $deadline->callsUsed());
+        }
+
+        if ($failed || $meter->hasFailed() || $meter->isRateLimitedEverywhere()) {
+            $cooldown->start($restaurantId, $locale);
         }
 
         // Every batch above that stored something bumped the menu content

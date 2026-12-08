@@ -318,6 +318,14 @@ when@test:
         app.test.limiter_pool:
             class: Symfony\Component\Cache\Adapter\ArrayAdapter
             autoconfigure: false
+        # Same for the loading screen's pause after a failed translation.
+        app.test.warm_cooldown_pool:
+            class: Symfony\Component\Cache\Adapter\ArrayAdapter
+            autoconfigure: false
+        App\Service\WarmTranslationCooldown:
+            autowire: true
+            arguments:
+                $pool: '@app.test.warm_cooldown_pool'
         App\Service\Billing\StripeGatewayInterface:
             alias: App\Tests\Support\FakeStripeGateway
 

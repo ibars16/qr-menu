@@ -14,15 +14,19 @@ use Symfony\Contracts\Service\ResetInterface;
  * - isRateLimitedEverywhere(): one call found every provider it tried
  *   (Groq first, then the router's whole chain) rate limited — no point
  *   starting another batch until their quotas come back.
+ * - hasFailed(): a call got no usable answer from any provider (failed,
+ *   rate limited, cut off) — the loading screen then pauses that pair
+ *   (WarmTranslationCooldown).
  *
- * Recorded on every translation call, web requests included (harmless:
- * only a TranslationDeadline given this meter, i.e. the command, reads it).
- * The command reset()s it before each restaurant+language pair.
+ * Recorded on every translation call. app:translations:complete reset()s
+ * it before each restaurant+language pair, the loading screen before its
+ * own; both give it to their TranslationDeadline (call budget).
  */
 final class TranslationAiCallMeter implements ResetInterface
 {
     private int $answered = 0;
     private bool $rateLimitedEverywhere = false;
+    private bool $failed = false;
 
     public function recordAnswered(): void
     {
@@ -32,6 +36,16 @@ final class TranslationAiCallMeter implements ResetInterface
     public function recordRateLimitedEverywhere(): void
     {
         $this->rateLimitedEverywhere = true;
+    }
+
+    public function recordFailed(): void
+    {
+        $this->failed = true;
+    }
+
+    public function hasFailed(): bool
+    {
+        return $this->failed;
     }
 
     public function answered(): int
@@ -48,5 +62,6 @@ final class TranslationAiCallMeter implements ResetInterface
     {
         $this->answered = 0;
         $this->rateLimitedEverywhere = false;
+        $this->failed = false;
     }
 }
