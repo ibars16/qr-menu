@@ -109,6 +109,21 @@ php bin/console cache:warmup --env=prod
 
 ## 9. Comprobaciones de una sola vez, tras el primer despliegue
 
+- **Datos de referencia, antes de abrir la app:** las migraciones solo crean
+  tablas, así que una BD nueva no tiene alérgenos ni biblioteca global de
+  ingredientes. Tras la primera `doctrine:migrations:migrate`:
+
+  ```sh
+  deploy/load-reference-data.sh "$DATABASE_URL"
+  ```
+
+  Carga `deploy/reference-data.sql.gz` (14 alérgenos con sus traducciones y el
+  esquema UE; 4.703 ingredientes globales con 7.776 traducciones y 1.681
+  alérgenos), en una sola transacción, y comprueba los recuentos. Necesita
+  `psql` y `gzip` donde se ejecute (si solo el contenedor de Postgres tiene
+  `psql`, copiar allí los dos ficheros). Se niega si alguna de las tablas ya
+  tiene filas: es de un solo uso. No lleva datos de restaurantes ni
+  personales.
 - `php bin/console app:stripe:check-prices`: los precios de Stripe frente a
   los de la app.
 - `php bin/console app:tags:resync-preset-translations`
