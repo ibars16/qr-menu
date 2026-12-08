@@ -2,6 +2,15 @@
 framework:
     secret: '%env(APP_SECRET)%'
 
+    # Detrás de nginx o un balanceador: sin esto getClientIp() devuelve la IP
+    # del proxy (todos los limitadores por IP pasarían a ser uno solo para todo
+    # el mundo) e isSecure() es falso (sin HSTS ni cookie Secure). Vacías = no
+    # se confía en nadie ni se filtra el Host, como hasta ahora en dev y test.
+    # Qué poner: deploy/PRODUCCION.md, sección 5.
+    trusted_proxies: '%env(default::TRUSTED_PROXIES)%'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-host', 'x-forwarded-port']
+    trusted_hosts: '%env(default::TRUSTED_HOSTS)%'
+
     # Note that the session will be started ONLY if you read or write from it.
     session: true
 

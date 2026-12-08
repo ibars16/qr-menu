@@ -44,10 +44,44 @@ paso cuenta con que los anteriores ya están hechos.
 
 ## 5. Proxies de confianza
 
-- `framework.trusted_proxies` y `trusted_headers` (`X-Forwarded-For`,
-  `-Proto`, `-Host`). Hacen falta porque nginx o el balanceador van delante.
-  Sin esto la app cree que va por http, y se rompen las URLs de Stripe y de
-  los emails.
+Ya está en `config/packages/framework.yaml`; solo hay que dar valor a dos
+variables (vacías en dev y test, donde no cambian nada):
+
+- `TRUSTED_HOSTS` (siempre): expresiones regulares de los dominios válidos,
+  separadas por comas. Ejemplo: `TRUSTED_HOSTS='^(www\.)?omnimenu\.app$'`.
+  Una petición con otro `Host` recibe un 400.
+- `TRUSTED_PROXIES`: depende de cómo llegue la petición a PHP.
+  - **nginx → php-fpm por `fastcgi_pass`** (lo previsto en la sección 1), sin
+    nada delante de nginx: PHP ya recibe la IP real en `REMOTE_ADDR` y el
+    https en `HTTPS`, siempre que el bloque `location` incluya
+    `include fastcgi_params;` (o `fastcgi.conf`). `TRUSTED_PROXIES` se queda
+    **vacía**.
+  - **nginx → `proxy_pass`** a un PHP que escucha por HTTP (FrankenPHP, otro
+    contenedor): `TRUSTED_PROXIES=127.0.0.1` si están en la misma máquina, o
+    `TRUSTED_PROXIES=PRIVATE_SUBNETS` si nginx va en otro contenedor de la
+    misma red Docker. nginx tiene que mandar las cabeceras que la app lee:
+
+    ```nginx
+    proxy_set_header Host              $host;
+    proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Host  $host;
+    proxy_set_header X-Forwarded-Port  $server_port;
+    ```
+
+  - **Cloudflare o un balanceador delante de nginx**: sus rangos de IP en
+    `TRUSTED_PROXIES` (separados por comas, junto con los de arriba si
+    aplican), y que nginx reenvíe sus `X-Forwarded-*`.
+  - Nunca `0.0.0.0/0` ni `REMOTE_ADDR` si PHP se puede alcanzar sin pasar por
+    nginx: cualquiera podría inventarse su IP.
+- Por qué importa: si PHP ve la IP del proxy en vez de la del visitante,
+  **todos los límites por IP se vuelven uno solo para toda la plataforma**
+  (3 altas por hora en total, 20 mensajes por minuto al camarero para todos
+  los clientes de un restaurante, recuperar contraseña, pantalla de carga de
+  traducciones). Y si cree que va por http, no manda HSTS, la cookie de sesión
+  sale sin `Secure` y se rompen las URLs de Stripe y de los emails.
+- Comprobación tras desplegar: el log de una petición debe mostrar la IP real
+  del visitante, no la de nginx ni la del balanceador.
 - Esto solo arregla las URLs de las peticiones web. Las del cron no tienen
   petición y salen de `DEFAULT_URI` (sección 4).
 
