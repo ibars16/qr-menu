@@ -25,7 +25,7 @@ allergen:
     disclaimer: "ข้อมูลสารก่อภูมิแพ้เป็นเพียงข้อมูลอ้างอิง โปรดสอบถามพนักงานก่อนสั่งอาหารหากคุณมีอาการแพ้"
     more_info: "ข้อมูลเพิ่มเติม"
     free_from: "ไม่มี"
-    traces: "อาจมีในปริมาณเล็กน้อย"
+    traces: "อาจมีเล็กน้อย"
 results:
     none: "ไม่พบเมนูอาหาร"
     empty: "ไม่มีสินค้าให้บริการ"
@@ -33,7 +33,7 @@ results:
 dish:
     popular: "ยอดนิยม"
     supplement: "ค่าเสริม"
-    price_from: "เริ่มต้น"
+    price_from: "เริ่มต้น %price%"
     view_more: "ดูเพิ่มเติม"
     view_detail_aria: "ดูรายละเอียดของ %name%"
     modal_aria: "รายละเอียดเมนู"
@@ -49,7 +49,7 @@ dish:
     protein: "โปรตีน"
     carbohydrates: "คาร์โบไฮเดรต"
     sugars: "น้ำตาล"
-    spice_1: "ไม่เผ็ด"
+    spice_1: "เผ็ดน้อย"
     spice_2: "เผ็ดปานกลาง"
     spice_3: "เผ็ด"
     spice_4: "เผ็ดมาก"

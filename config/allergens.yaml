@@ -235,7 +235,7 @@ allergens:
       ko: "셀러리"
       th: "คื่นฉ่าย"
       ar: "الكرفس"
-      hi: "अजवाइन (सेलेरी)"
+      hi: सेलेरी
       tr: Kereviz
       vi: "Cần tây"
       id: Seledri
@@ -368,7 +368,7 @@ allergens:
       zh: 软体动物
       ja: "軟体動物"
       ko: "연체동물"
-      th: หอย
+      th: หอยและปลาหมึก
       ar: "الرخويات"
       hi: "मोलस्क"
       tr: "Yumuşakçalar"

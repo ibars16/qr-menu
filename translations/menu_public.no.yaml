@@ -33,7 +33,7 @@ results:
 dish:
     popular: "Populær"
     supplement: "Tillegg"
-    price_from: "Fra"
+    price_from: "Fra %price%"
     view_more: "Se mer"
     view_detail_aria: "Se detaljer for %name%"
     modal_aria: "Rettdetaljer"
@@ -42,7 +42,7 @@ dish:
     ingredients: "Ingredienser"
     tags: "Merker"
     allergens: "Allergener"
-    spicy: "Styrke"
+    spicy: "Sterkhet"
     calories: "Kalorier"
     nutrition_facts: "Næringsinnhold"
     fat: "Fett"

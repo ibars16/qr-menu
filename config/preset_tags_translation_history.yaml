@@ -94,3 +94,24 @@ history:
       pl: Zawiera orzechy
       sv: Innehåller nötter
       no: Inneholder nøtter
+  spicy:
+    - en: Spicy
+      es: Picante
+      fr: Épicé
+      de: Scharf
+      it: Piccante
+      pt: Picante
+      nl: Pittig
+      ru: Острое
+      zh: 辣
+      ja: 辛口
+      ko: 매운
+      th: เผ็ด
+      ar: حار
+      hi: मसालेदार
+      tr: Acılı
+      vi: Cay
+      id: Pedas
+      pl: Pikantne
+      sv: Kryddigt
+      no: Krydret

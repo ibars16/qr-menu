@@ -25,7 +25,7 @@ allergen:
     disclaimer: "Thông tin về chất gây dị ứng chỉ mang tính tham khảo. Vui lòng hỏi nhân viên trước khi gọi món nếu bạn bị dị ứng."
     more_info: "Thông tin thêm"
     free_from: "Không có"
-    traces: "có thể có dấu vết"
+    traces: "có thể lẫn lượng nhỏ"
 results:
     none: "Không tìm thấy món ăn"
     empty: "Không có sản phẩm nào."
@@ -33,7 +33,7 @@ results:
 dish:
     popular: "Phổ biến"
     supplement: "Phụ thu"
-    price_from: "Từ"
+    price_from: "Từ %price%"
     view_more: "Xem thêm"
     view_detail_aria: "Xem chi tiết %name%"
     modal_aria: "Chi tiết món ăn"

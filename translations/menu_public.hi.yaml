@@ -21,19 +21,19 @@ filters:
     apply: "परिणाम देखें"
     no_results: "कोई परिणाम नहीं"
 allergen:
-    avoid_panel_title: "इन्हें शामिल करने वाले व्यंजन छिपाएं…"
-    disclaimer: "एलर्जेन की जानकारी केवल संकेत के लिए है। कृपया कोई एलर्जी होने पर ऑर्डर करने से पहले स्टाफ से पूछें।"
+    avoid_panel_title: "इनसे युक्त व्यंजन छिपाएँ…"
+    disclaimer: "एलर्जेन की जानकारी केवल संकेत के लिए है। कृपया कोई एलर्जी होने पर ऑर्डर करने से पहले स्टाफ़ से पूछें।"
     more_info: "अधिक जानकारी"
     free_from: "बिना"
     traces: "अंश हो सकते हैं"
 results:
     none: "कोई व्यंजन नहीं मिला"
     empty: "कोई उत्पाद उपलब्ध नहीं है।"
-    no_dishes: "इस मेन्यू में अभी कोई व्यंजन नहीं है।"
+    no_dishes: "इस मेनू में अभी कोई व्यंजन नहीं है।"
 dish:
     popular: "लोकप्रिय"
     supplement: "अतिरिक्त शुल्क"
-    price_from: "से शुरू"
+    price_from: "%price% से शुरू"
     view_more: "और देखें"
     view_detail_aria: "%name% का विवरण देखें"
     modal_aria: "व्यंजन का विवरण"
@@ -67,9 +67,9 @@ chat:
     greeting: "नमस्ते! मेनू से जुड़ा कुछ भी पूछें — सुझाव, सामग्री, एलर्जी, या कुछ भी और।"
     placeholder: "अपना सवाल लिखें…"
     send: "भेजें"
-    disclaimer: "AI द्वारा दिए गए उत्तर। गंभीर एलर्जी होने पर कृपया स्टाफ से पुष्टि करें।"
-    error_fallback: "क्षमा करें, अभी जवाब देने में समस्या हो रही है — कृपया स्टाफ से पूछें।"
-    daily_limit: "आज मैं पहले ही बहुत से सवालों के जवाब दे चुका हूँ; हमारा स्टाफ खुशी से आपकी मदद करेगा।"
+    disclaimer: "AI द्वारा दिए गए उत्तर। गंभीर एलर्जी होने पर कृपया स्टाफ़ से पुष्टि करें।"
+    error_fallback: "क्षमा करें, अभी जवाब देने में समस्या हो रही है — कृपया स्टाफ़ से पूछें।"
+    daily_limit: "आज मैं पहले ही बहुत से सवालों के जवाब दे चुका हूँ; हमारा स्टाफ़ खुशी से आपकी मदद करेगा।"
     # Fixed closing sentence our code adds when the customer has an allergy (SmartWaiterStaffNote).
     # Impersonal on purpose: it must fit every form of address. %allergens% = config/allergens.yaml's names.
     staff:
@@ -93,7 +93,7 @@ footer:
         sat: "शनि"
         sun: "रवि"
 unavailable:
-    message: "मेन्यू इस समय उपलब्ध नहीं है"
+    message: "मेनू इस समय उपलब्ध नहीं है"
 # A dish the import read without a category (MenuImportAssembler).
 category:
     fallback_name: "अन्य"

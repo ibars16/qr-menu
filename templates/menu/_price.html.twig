@@ -37,7 +37,12 @@
    break then falls before the "·", never after. #}
 {% macro bannerSupplement(product, currencyDisplay, locale) %}<div class="dish-supplement">{{ 'dish.supplement'|trans({}, 'menu_public', locale) }} <span class="suppl-amount">· {{ _self.supplement(product, currencyDisplay, locale) }}</span></div>{% endmacro %}
 {# One-line price for the chef's-recommendation banner
-   (layouts/standard/_banner_text.html.twig). Multiprice → "Desde" + the lowest
-   price: base price + every variant, converted; all equal → just the
-   price. Single price → price()'s own single-price output. #}
-{% macro oneLine(product, currency, currencyDisplay, locale) %}{% if product.hasPriceVariants %}{% set prices = [product.convertedPrice]|merge(product.priceVariants|map(v => product.getConvertedVariantPrice(v))) %}{% if min(prices) != max(prices) %}<span class="price-from">{{ 'dish.price_from'|trans({}, 'menu_public', locale) }}</span> {% endif %}{{ _self.amount(min(prices), currencyDisplay, locale) }}{% else %}{{ _self.price(product, currency, true, currencyDisplay, locale) }}{% endif %}{% endmacro %}
+   (layouts/standard/_banner_text.html.twig). Multiprice → "Desde %price%"
+   with the lowest price: base price + every variant, converted; all equal
+   → just the price. Single price → price()'s own single-price output.
+   dish.price_from carries %price%, so each language puts its words before
+   ("Desde 4,50 €") or after ("4,50 €起", "4,50 €〜") the amount: the text is
+   split around %price%, each side keeps its .price-from span and the
+   amount keeps amount()'s exact markup; a space next to %price% stays
+   outside the span, as the old "Desde</span> 4,50 €" did. #}
+{% macro oneLine(product, currency, currencyDisplay, locale) %}{% if product.hasPriceVariants %}{% set prices = [product.convertedPrice]|merge(product.priceVariants|map(v => product.getConvertedVariantPrice(v))) %}{% set fromParts = min(prices) != max(prices) ? ('dish.price_from'|trans({}, 'menu_public', locale))|split('%price%', 2) : [''] %}{% set fromBefore = fromParts|first %}{% set fromAfter = fromParts|length > 1 ? fromParts|last : '' %}{% if fromBefore|trim != '' %}<span class="price-from">{{ fromBefore|trim }}</span>{% if fromBefore != fromBefore|trim(side: 'right') %} {% endif %}{% endif %}{{ _self.amount(min(prices), currencyDisplay, locale) }}{% if fromAfter|trim != '' %}{% if fromAfter != fromAfter|trim(side: 'left') %} {% endif %}<span class="price-from">{{ fromAfter|trim }}</span>{% endif %}{% else %}{{ _self.price(product, currency, true, currencyDisplay, locale) }}{% endif %}{% endmacro %}

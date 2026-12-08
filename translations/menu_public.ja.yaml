@@ -6,7 +6,7 @@ dialog:
 loading:
     title: "メニューを準備しています…"
 hero:
-    subtitle: "メニューを見る"
+    subtitle: "当店のメニュー"
 search:
     placeholder: "料理を検索…"
 tabs:
@@ -33,7 +33,7 @@ results:
 dish:
     popular: "人気"
     supplement: "追加料金"
-    price_from: "最低価格"
+    price_from: "%price%〜"
     view_more: "詳しく見る"
     view_detail_aria: "%name% の詳細を見る"
     modal_aria: "料理の詳細"
@@ -83,7 +83,7 @@ footer:
     follow: "フォローする"
     closed: "定休日"
     website: "ウェブサイト"
-    social_aria: "%network%の%restaurant%"
+    social_aria: "%restaurant%の%network%"
     day:
         mon: "月"
         tue: "火"

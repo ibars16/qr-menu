@@ -56,7 +56,9 @@ final class PriceRtlIsolationTest extends TestCase
             new MenuPreferencesResolver($projectDir),
         ));
         $this->twig->addFunction(new TwigFunction('asset', static fn (string $path) => '/' . $path));
-        $this->twig->addFilter(new TwigFilter('trans', static fn (string $id, array $params = [], ?string $domain = null, ?string $locale = null) => $id));
+        // dish.price_from carries %price% (its words go before or after the
+        // amount per language): the stub keeps the key as its words, before.
+        $this->twig->addFilter(new TwigFilter('trans', static fn (string $id, array $params = [], ?string $domain = null, ?string $locale = null) => $id === 'dish.price_from' ? $id . ' %price%' : $id));
     }
 
     private function price(string $call, array $vars): string

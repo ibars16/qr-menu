@@ -25,7 +25,7 @@ allergen:
     disclaimer: "Informasi alergen hanya sebagai panduan. Silakan tanyakan kepada staf sebelum memesan jika Anda memiliki alergi."
     more_info: "Info lebih lanjut"
     free_from: "Tanpa"
-    traces: "mungkin mengandung jejak"
+    traces: "mungkin mengandung sedikit"
 results:
     none: "Hidangan tidak ditemukan"
     empty: "Tidak ada produk yang tersedia."
@@ -33,7 +33,7 @@ results:
 dish:
     popular: "Populer"
     supplement: "Tambahan"
-    price_from: "Mulai dari"
+    price_from: "Mulai dari %price%"
     view_more: "Lihat selengkapnya"
     view_detail_aria: "Lihat detail %name%"
     modal_aria: "Detail hidangan"
@@ -64,7 +64,7 @@ common:
 chat:
     bubble: "Tanya tentang menu"
     title: "Asisten Menu"
-    greeting: "Hai! Tanyakan apa saja tentang menu — rekomendasi, bahan, alergi, atau lainnya."
+    greeting: "Halo! Tanyakan apa saja tentang menu — rekomendasi, bahan, alergi, atau lainnya."
     placeholder: "Tulis pertanyaan Anda…"
     send: "Kirim"
     disclaimer: "Jawaban dihasilkan oleh AI. Jika Anda memiliki alergi parah, mohon konfirmasi dengan staf."
@@ -93,7 +93,7 @@ footer:
         sat: "Sab"
         sun: "Min"
 unavailable:
-    message: "Menu sedang tidak tersedia saat ini"
+    message: "Menu sedang tidak tersedia"
 # A dish the import read without a category (MenuImportAssembler).
 category:
     fallback_name: "Lainnya"

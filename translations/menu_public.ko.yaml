@@ -33,7 +33,7 @@ results:
 dish:
     popular: "인기"
     supplement: "추가 요금"
-    price_from: "최저가"
+    price_from: "%price%부터"
     view_more: "더 보기"
     view_detail_aria: "%name% 상세 보기"
     modal_aria: "메뉴 상세 정보"
@@ -83,7 +83,7 @@ footer:
     follow: "팔로우하기"
     closed: "휴무"
     website: "웹사이트"
-    social_aria: "%network%의 %restaurant%"
+    social_aria: "%restaurant% %network%"
     day:
         mon: "월"
         tue: "화"

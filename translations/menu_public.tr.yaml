@@ -13,7 +13,7 @@ tabs:
     all: "Tümü"
 filters:
     cta_label: "Alerji veya diyet?"
-    title: "Neye ihtiyacın var?"
+    title: "Neye ihtiyacınız var?"
     clear_all: "Tümünü temizle"
     diet_title: "Diyetler"
     allergy_title: "Alerjiler"
@@ -25,7 +25,7 @@ allergen:
     disclaimer: "Alerjen bilgileri sadece bilgilendirme amaçlıdır. Alerjiniz varsa sipariş vermeden önce personele danışın."
     more_info: "Daha fazla bilgi"
     free_from: "İçermez:"
-    traces: "iz miktarda içerebilir"
+    traces: "eser miktar"
 results:
     none: "Yemek bulunamadı"
     empty: "Ürün bulunmuyor."
@@ -33,7 +33,7 @@ results:
 dish:
     popular: "Popüler"
     supplement: "Ek ücret"
-    price_from: "En düşük"
+    price_from: "En az %price%"
     view_more: "Daha fazla gör"
     view_detail_aria: "%name% detayını gör"
     modal_aria: "Yemek detayı"
@@ -64,7 +64,7 @@ common:
 chat:
     bubble: "Menü hakkında sor"
     title: "Menü Asistanı"
-    greeting: "Merhaba! Menüyle ilgili her şeyi sorabilirsin — öneriler, malzemeler, alerjiler ya da başka bir şey."
+    greeting: "Merhaba! Menüyle ilgili her şeyi sorabilirsiniz — öneriler, malzemeler, alerjiler ya da başka bir şey."
     placeholder: "Sorunuzu yazın…"
     send: "Gönder"
     disclaimer: "Yanıtlar yapay zeka tarafından oluşturulmuştur. Ciddi bir alerjiniz varsa lütfen personelle teyit edin."

@@ -66,7 +66,7 @@ preset_tags:
       nl: Pittig
       ru: Острое
       zh: 辣
-      ja: 辛口
+      ja: 辛い
       ko: 매운
       th: เผ็ด
       ar: حار
@@ -75,8 +75,8 @@ preset_tags:
       vi: Cay
       id: Pedas
       pl: Pikantne
-      sv: Kryddigt
-      no: Krydret
+      sv: Starkt
+      no: Sterk
 
   - code: gluten-free
     icon: "🌾"
@@ -230,8 +230,8 @@ preset_tags:
       nl: Onze aanbeveling
       ru: Наша рекомендация
       zh: 我们的推荐
-      ja: 私たちのおすすめ
-      ko: 우리의 추천
+      ja: 当店のおすすめ
+      ko: 추천 메뉴
       th: คำแนะนำของเรา
       ar: توصيتنا
       hi: हमारी सिफारिश

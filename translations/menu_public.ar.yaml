@@ -32,8 +32,8 @@ results:
     no_dishes: "لا تحتوي هذه القائمة على أطباق بعد."
 dish:
     popular: "الأكثر طلبًا"
-    supplement: "إضافة"
-    price_from: "ابتداءً من"
+    supplement: "رسوم إضافية"
+    price_from: "ابتداءً من %price%"
     view_more: "عرض المزيد"
     view_detail_aria: "عرض تفاصيل %name%"
     modal_aria: "تفاصيل الطبق"
@@ -70,7 +70,7 @@ chat:
     placeholder: "اكتب سؤالك…"
     send: "إرسال"
     disclaimer: "إجابات تم إنشاؤها بالذكاء الاصطناعي. يرجى التأكيد مع الموظفين إذا كانت لديك حساسية شديدة."
-    error_fallback: "عذرًا، أواجه صعوبة في الإجابة الآن — يرجى سؤال أحد أفراد الطاقم."
+    error_fallback: "عذرًا، أواجه صعوبة في الإجابة الآن — يرجى سؤال أحد الموظفين."
     daily_limit: "لقد أجبت عن أسئلة كثيرة اليوم؛ سيسعد طاقمنا بمساعدتك."
     # Fixed closing sentence our code adds when the customer has an allergy (SmartWaiterStaffNote).
     # Impersonal on purpose: it must fit every form of address. %allergens% = config/allergens.yaml's names.

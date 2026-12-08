@@ -4,7 +4,7 @@ dialog:
     currency_label: "Valuta"
     confirm: "Doorgaan"
 loading:
-    title: "Uw menu wordt voorbereid…"
+    title: "Je menu wordt voorbereid…"
 hero:
     subtitle: "Ontdek onze kaart"
 search:
@@ -33,7 +33,7 @@ results:
 dish:
     popular: "Populair"
     supplement: "Toeslag"
-    price_from: "Vanaf"
+    price_from: "Vanaf %price%"
     view_more: "Meer bekijken"
     view_detail_aria: "Details van %name% bekijken"
     modal_aria: "Gerechtdetails"
@@ -105,4 +105,4 @@ error_page:
     forbidden_text: "Je hebt geen toestemming om deze pagina te bekijken."
     server_title: "Er is iets misgegaan"
     server_text: "Er is een onverwachte fout opgetreden. Probeer het over een paar minuten opnieuw."
-    back_home: "Terug naar home"
+    back_home: "Terug naar de startpagina"
