@@ -28,7 +28,6 @@ allergen:
     traces: "có thể lẫn lượng nhỏ"
 results:
     none: "Không tìm thấy món ăn"
-    empty: "Không có sản phẩm nào."
     no_dishes: "Thực đơn này chưa có món nào."
 dish:
     popular: "Phổ biến"

@@ -28,7 +28,6 @@ allergen:
     traces: "Spuren"
 results:
     none: "Keine Gerichte gefunden"
-    empty: "Keine Produkte verfügbar."
     no_dishes: "Diese Speisekarte hat noch keine Gerichte."
 dish:
     popular: "Beliebt"

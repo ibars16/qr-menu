@@ -28,7 +28,6 @@ allergen:
     traces: "eser miktar"
 results:
     none: "Yemek bulunamadı"
-    empty: "Ürün bulunmuyor."
     no_dishes: "Bu menüde henüz yemek yok."
 dish:
     popular: "Popüler"

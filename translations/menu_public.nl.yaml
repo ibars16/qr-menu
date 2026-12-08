@@ -28,7 +28,6 @@ allergen:
     traces: "sporen"
 results:
     none: "Geen gerechten gevonden"
-    empty: "Geen producten beschikbaar."
     no_dishes: "Deze menukaart heeft nog geen gerechten."
 dish:
     popular: "Populair"

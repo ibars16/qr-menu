@@ -28,7 +28,6 @@ allergen:
     traces: "可能含微量"
 results:
     none: "未找到菜品"
-    empty: "暂无可用商品。"
     no_dishes: "该菜单暂无菜品。"
 dish:
     popular: "热门"

@@ -28,7 +28,6 @@ allergen:
     traces: "微量含有"
 results:
     none: "料理が見つかりません"
-    empty: "利用可能な商品がありません。"
     no_dishes: "このメニューにはまだ料理がありません。"
 dish:
     popular: "人気"

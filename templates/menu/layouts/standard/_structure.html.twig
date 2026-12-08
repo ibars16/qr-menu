@@ -611,9 +611,9 @@
        text: the photo (when present) is its own edge-to-edge band, and
        .hero-name/.tagline/.cta-explore/.banner always paint on solid
        --hero-band, never on the photo. No photo → .hero-photo-band is absent
-       from the DOM (twig guard) and .hero-inner sits directly on --hero-bg,
-       still fully legible — this is the more-common case until a real
-       header-photo field exists (see the TODO in show.html.twig). */
+       from the DOM (twig guard: Restaurant::$heroImage empty, see
+       show.html.twig) and .hero-inner sits directly on --hero-bg, still
+       fully legible. */
     .hero { padding: 0; }
     .hero-photo-band {
         height: 170px;

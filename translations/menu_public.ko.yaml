@@ -28,7 +28,6 @@ allergen:
     traces: "미량 함유 가능성"
 results:
     none: "메뉴를 찾을 수 없습니다"
-    empty: "이용 가능한 상품이 없습니다."
     no_dishes: "이 메뉴에는 아직 요리가 없습니다."
 dish:
     popular: "인기"

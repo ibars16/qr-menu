@@ -28,7 +28,6 @@ allergen:
     traces: "śladowe ilości"
 results:
     none: "Nie znaleziono dań"
-    empty: "Brak dostępnych produktów."
     no_dishes: "To menu nie ma jeszcze żadnych dań."
 dish:
     popular: "Popularne"

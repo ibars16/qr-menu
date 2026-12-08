@@ -28,7 +28,6 @@ allergen:
     traces: "spor"
 results:
     none: "Ingen retter funnet"
-    empty: "Ingen produkter tilgjengelig."
     no_dishes: "Denne menyen har ingen retter ennå."
 dish:
     popular: "Populær"

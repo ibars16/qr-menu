@@ -28,7 +28,6 @@ allergen:
     traces: "следы"
 results:
     none: "Блюда не найдены"
-    empty: "Нет доступных блюд."
     no_dishes: "В этом меню пока нет блюд."
 dish:
     popular: "Популярное"

@@ -28,7 +28,6 @@ allergen:
     traces: "vestígios"
 results:
     none: "Não foram encontrados pratos"
-    empty: "Não há produtos disponíveis."
     no_dishes: "Esta ementa ainda não tem pratos."
 dish:
     popular: "Popular"

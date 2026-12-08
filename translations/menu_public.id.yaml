@@ -28,7 +28,6 @@ allergen:
     traces: "mungkin mengandung sedikit"
 results:
     none: "Hidangan tidak ditemukan"
-    empty: "Tidak ada produk yang tersedia."
     no_dishes: "Menu ini belum memiliki hidangan."
 dish:
     popular: "Populer"

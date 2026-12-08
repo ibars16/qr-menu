@@ -28,7 +28,6 @@ allergen:
     traces: "tracce"
 results:
     none: "Nessun piatto trovato"
-    empty: "Nessun prodotto disponibile."
     no_dishes: "Questo menu non ha ancora piatti."
 dish:
     popular: "Popolare"

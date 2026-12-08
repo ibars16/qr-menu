@@ -28,7 +28,6 @@ allergen:
     traces: "spår"
 results:
     none: "Inga rätter hittades"
-    empty: "Inga produkter tillgängliga."
     no_dishes: "Den här menyn har inga rätter än."
 dish:
     popular: "Populär"
