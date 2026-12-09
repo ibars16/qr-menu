@@ -13,6 +13,7 @@ use App\Service\AI\AIProviderFactory;
 use App\Service\AI\HeuristicChatComplexityClassifier;
 use App\Service\CurrencyConverter;
 use App\Service\MenuContextBuilder;
+use App\Service\MenuGraphLoader;
 use App\Service\OwnerTextTranslationService;
 use App\Service\ProductAllergenResolver;
 use App\Service\ProductTranslatorInterface;
@@ -223,6 +224,7 @@ trait SmartWaiterFakeAiTrait
             ),
             new SmartWaiterDishSafety(),
             $this->createStub(AllergenRepository::class),
+            $this->createStub(MenuGraphLoader::class),
         );
 
         return new SmartWaiterRequestBuilder($menuContextBuilder, new SmartWaiterPromptBuilder(), new HeuristicChatComplexityClassifier(), new SmartWaiterDishFit());

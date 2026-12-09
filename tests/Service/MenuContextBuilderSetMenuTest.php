@@ -13,6 +13,7 @@ use App\Repository\ExchangeRateRepository;
 use App\Repository\OwnerTextTranslationRepository;
 use App\Service\CurrencyConverter;
 use App\Service\MenuContextBuilder;
+use App\Service\MenuGraphLoader;
 use App\Service\OwnerTextTranslationService;
 use App\Service\ProductAllergenResolver;
 use App\Service\ProductTranslatorInterface;
@@ -116,7 +117,7 @@ final class MenuContextBuilderSetMenuTest extends TestCase
             $this->createStub(EntityManagerInterface::class),
         );
 
-        return new MenuContextBuilder($allergenResolver, $currencyConverter, $ownerTexts, new SmartWaiterDishSafety(), $this->createStub(AllergenRepository::class));
+        return new MenuContextBuilder($allergenResolver, $currencyConverter, $ownerTexts, new SmartWaiterDishSafety(), $this->createStub(AllergenRepository::class), $this->createStub(MenuGraphLoader::class));
     }
 
     public function testSetMenuCategoryEmitsMenuPriceAndDescriptionInsteadOfProducts(): void

@@ -21,6 +21,7 @@ use App\Repository\AllergenRepository;
 use App\Service\AllergenBackfill\AllergenReviewQueue;
 use App\Service\AllergenBackfill\IngredientAllergenBackfill;
 use App\Service\CartaReorder;
+use App\Service\MenuGraphLoader;
 use App\Service\CategoryTranslationService;
 use App\Service\DishPhoto\AiPhotoBatch;
 use App\Service\OwnerTextTranslationPruner;
@@ -144,9 +145,12 @@ class MenuAdminController extends AbstractController
     // ── Main view ────────────────────────────────────────────────────────────
 
     #[Route('/menu', name: 'menu')]
-    public function menu(MenuImportLanguageNotice $importLanguageNotice, AiPhotoBatch $aiPhotoBatch): Response
+    public function menu(MenuImportLanguageNotice $importLanguageNotice, AiPhotoBatch $aiPhotoBatch, MenuGraphLoader $menuGraphLoader): Response
     {
         $restaurant = $this->restaurant();
+        // Every category with every dish and both their names in a fixed
+        // number of queries, before the list walks them (MenuGraphLoader).
+        $menuGraphLoader->loadCarta($restaurant);
         $languages  = require $this->getParameter('kernel.project_dir') . '/config/languages.php';
 
         // Fixed-price menus (Category::$menuPrice !== null) live entirely on

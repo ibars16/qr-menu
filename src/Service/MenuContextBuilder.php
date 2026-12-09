@@ -56,6 +56,7 @@ final class MenuContextBuilder
         private readonly OwnerTextTranslationService $ownerTexts,
         private readonly SmartWaiterDishSafety $dishSafety,
         private readonly AllergenRepository $allergenRepository,
+        private readonly MenuGraphLoader $graphLoader,
     ) {}
 
     /** @var array<string, \App\Entity\Allergen>|null per build(), loaded only if a "contains-…" tag needs it */
@@ -73,6 +74,9 @@ final class MenuContextBuilder
     public function build(Restaurant $restaurant, string $locale, string $currency): array
     {
         $this->allergensByCode = null;
+        // The whole menu in a fixed number of queries before walking it —
+        // it's rebuilt on every chat message (see MenuGraphLoader).
+        $this->graphLoader->loadMenu($restaurant);
         $categories = $restaurant->getCategories()
             ->filter(fn (Category $c) => $c->isActive())
             ->toArray();

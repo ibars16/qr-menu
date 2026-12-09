@@ -149,7 +149,7 @@ final class MenuContentCacheTest extends WebTestCase
     public function testPreviewParamsSkipTheCacheOnlyForTheRestaurantsTeam(): void
     {
         $slug = $this->restaurant->getSlug();
-        $key = sprintf('menu_v%d_r%d_es_active', $this->restaurant->getMenuContentVersion(), $this->restaurant->getId());
+        $key = sprintf('menu2_v%d_r%d_es_active', $this->restaurant->getMenuContentVersion(), $this->restaurant->getId());
 
         foreach (['preview_theme=maison', 'preview_layout=standard', 'preview_theme=maison&preview_layout=standard'] as $params) {
             $pool = static::getContainer()->get('doctrine.result_cache_pool');

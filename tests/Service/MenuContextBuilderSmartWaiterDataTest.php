@@ -19,6 +19,7 @@ use App\Repository\OwnerTextTranslationRepository;
 use App\Service\CurrencyConverter;
 use App\Service\CustomerNeeds;
 use App\Service\MenuContextBuilder;
+use App\Service\MenuGraphLoader;
 use App\Service\OwnerTextTranslationService;
 use App\Service\ProductAllergenResolver;
 use App\Service\ProductTranslatorInterface;
@@ -177,6 +178,7 @@ final class MenuContextBuilderSmartWaiterDataTest extends TestCase
             ),
             new SmartWaiterDishSafety(),
             $allergenRepository,
+            $this->createStub(MenuGraphLoader::class),
         );
     }
 

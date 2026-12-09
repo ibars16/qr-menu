@@ -137,17 +137,22 @@ class ProductRepository extends ServiceEntityRepository
      * land on the exact same Product instances the caller already holds.
      *
      * $cacheKeyPrefix is opt-in, same rule as findActiveForRestaurant()'s —
-     * only the public menu passes one.
+     * only the public menu passes one. $fields narrows it to the collections
+     * a caller actually reads (the Carta only shows names).
+     *
+     * Called through MenuGraphLoader, which also loads what these
+     * collections point to (the ingredients and their names).
      *
      * @param Product[] $products
+     * @param list<string> $fields
      */
-    public function warmMenuCollections(array $products, ?string $cacheKeyPrefix = null): void
+    public function warmMenuCollections(array $products, ?string $cacheKeyPrefix = null, array $fields = ['tags', 'priceVariants', 'translations', 'ingredientLinks', 'globalIngredientLinks']): void
     {
         if ($products === []) {
             return;
         }
 
-        foreach (['tags', 'priceVariants', 'translations', 'ingredientLinks', 'globalIngredientLinks'] as $field) {
+        foreach ($fields as $field) {
             $query = $this->createQueryBuilder('p')
                 ->select('p', 'rel')
                 ->leftJoin("p.{$field}", 'rel')

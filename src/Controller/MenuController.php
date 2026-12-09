@@ -12,6 +12,7 @@ use App\Service\AdminLocaleResolver;
 use App\Service\AiAccess;
 use App\Service\CategoryTranslationService;
 use App\Service\CurrencyConverter;
+use App\Service\MenuGraphLoader;
 use App\Service\MenuPreferencesResolver;
 use App\Service\MenuTranslationWarmer;
 use App\Service\OwnerTextTranslationService;
@@ -43,6 +44,7 @@ class MenuController extends AbstractController
     public function __construct(
         private readonly AdminLocaleResolver $adminLocaleResolver,
         private readonly MenuTranslationWarmer $menuTranslationWarmer,
+        private readonly MenuGraphLoader $menuGraphLoader,
     ) {
     }
 
@@ -76,17 +78,22 @@ class MenuController extends AbstractController
 
     /**
      * Shared prefix for every menu-content cache entry this request might
-     * read or write (see ProductRepository::warmMenuCollections(),
+     * read or write (see MenuGraphLoader, ProductRepository::warmMenuCollections(),
      * CategoryRepository/ProductTagRepository::warmTranslations(),
      * ProductAllergenResolver::resolveForProducts()) — each of those
      * appends its own suffix. Folding Restaurant::$menuContentVersion in
      * here is the entire invalidation mechanism: bumping it changes every
      * key built from it, so old entries are simply never read again rather
      * than needing explicit deletion.
+     *
+     * "menu2_": the keys of before MenuGraphLoader ("menu_…") are never
+     * read again. A cached entry holds raw SQL rows, so a deploy that
+     * changes what a cached query selects must not read entries written by
+     * the previous code (the old ones go with cache:pool:prune).
      */
     private function menuCacheKeyPrefix(\App\Entity\Restaurant $restaurant, string $locale): string
     {
-        return sprintf('menu_v%d_r%d_%s', $restaurant->getMenuContentVersion(), $restaurant->getId(), $locale);
+        return sprintf('menu2_v%d_r%d_%s', $restaurant->getMenuContentVersion(), $restaurant->getId(), $locale);
     }
 
     /**
@@ -107,7 +114,6 @@ class MenuController extends AbstractController
         Request $request,
         TagTranslationService $tagTranslationService,
         CategoryTranslationService $categoryTranslationService,
-        ProductRepository $productRepo,
         ProductViewRepository $productViewRepo,
         MenuPreferencesResolver $menuPreferencesResolver,
         ProductAllergenResolver $allergenResolver,
@@ -128,7 +134,7 @@ class MenuController extends AbstractController
             ], new Response(status: Response::HTTP_SERVICE_UNAVAILABLE));
         }
 
-        return $this->renderMenu($restaurant, $request, $em, $tagTranslationService, $categoryTranslationService, $productRepo, $productViewRepo, $menuPreferencesResolver, $allergenResolver, $translator, $ownerTextTranslationService);
+        return $this->renderMenu($restaurant, $request, $em, $tagTranslationService, $categoryTranslationService, $productViewRepo, $menuPreferencesResolver, $allergenResolver, $translator, $ownerTextTranslationService);
     }
 
     // Backwards-compat redirect for QR codes already printed with the old table URL.
@@ -338,7 +344,6 @@ class MenuController extends AbstractController
         EntityManagerInterface $em,
         TagTranslationService $tagTranslationService,
         CategoryTranslationService $categoryTranslationService,
-        ProductRepository $productRepo,
         ProductViewRepository $productViewRepo,
         MenuPreferencesResolver $menuPreferencesResolver,
         ProductAllergenResolver $allergenResolver,
@@ -361,6 +366,12 @@ class MenuController extends AbstractController
         $cacheKeyPrefix = $this->shouldBypassMenuCache($request, $restaurant)
             ? null
             : $this->menuCacheKeyPrefix($restaurant, $locale);
+
+        // The whole menu (categories, dishes, names, tags, variants,
+        // ingredients) in a fixed number of queries, before anything walks
+        // it — the loading-screen check just below already does. See
+        // MenuGraphLoader.
+        $this->menuGraphLoader->loadMenu($restaurant, $cacheKeyPrefix);
 
         // Computed early (rather than at its original spot further down)
         // so the loading-screen check below and the main render can both
@@ -441,18 +452,8 @@ class MenuController extends AbstractController
             $em->getRepository(\App\Entity\ExchangeRate::class)
         );
 
-        // Bulk-initializes every to-many collection the loop below and the
-        // template touch per product (tags, price variants, translations,
-        // ingredient links) — one query per collection for the whole menu,
-        // instead of Doctrine lazily re-querying per product per collection
-        // the first time each is touched (measured: ~130 queries for a
-        // 21-dish menu before this, mostly this exact N+1 shape). Must run
-        // before the loop below, which is the first thing to touch
-        // getPriceVariants() per product. See ProductRepository::warmMenuCollections().
-        $productRepo->warmMenuCollections(
-            $productRepo->findActiveForRestaurant($restaurant, $cacheKeyPrefix),
-            $cacheKeyPrefix
-        );
+        // Every to-many collection the loop below and the template touch per
+        // dish is already loaded (MenuGraphLoader, at the top).
 
         // Every dish actually shown on this menu, collected alongside the
         // loop below (tags and allergens use it) without a second pass over
