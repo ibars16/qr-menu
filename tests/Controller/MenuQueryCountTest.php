@@ -44,9 +44,10 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  * Every dish carries what the menu actually reads per dish: an es name,
  * two tags, a price variant (every other dish), two private ingredients
  * and one global ingredient (each with an allergen) and an allergen
- * override. The visitor asks for USD, a currency other than the
- * restaurant's, so every price goes through CurrencyConverter. Everything
- * is in es so nothing is sent to the AI. No set menus (that feature is
+ * override; every fifth dish is hidden (inactive). The visitor asks for
+ * USD, a currency other than the restaurant's, so every price goes
+ * through CurrencyConverter. Everything is in es so nothing is sent to
+ * the AI. No set menus (that feature is
  * gone). Runs against qrmenu_test.
  */
 final class MenuQueryCountTest extends WebTestCase
@@ -244,7 +245,9 @@ final class MenuQueryCountTest extends WebTestCase
 
             $product = new Product();
             $product->setBasePrice(1000 + $i);
-            $product->setActive(true);
+            // Every fifth dish hidden: the Smart Waiter still reads a hidden
+            // dish's ingredients (OwnerTextTranslationService::ingredientDictionary()).
+            $product->setActive($i % 5 !== 0);
             $product->setPosition($i);
             $category->addProduct($product);
             $product->addTag($tags[$i % 3]);

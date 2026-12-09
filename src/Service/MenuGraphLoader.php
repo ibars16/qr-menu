@@ -53,7 +53,8 @@ class MenuGraphLoader
      * Public menu and Smart Waiter: every category with its dishes and
      * names, the tags with their names, and for the active dishes
      * (returned, same as findActiveForRestaurant()) their names, tags,
-     * price variants and ingredients with the ingredients' names.
+     * price variants and ingredients with the ingredients' names — the
+     * ingredients of the hidden dishes of active categories too.
      *
      * @return Product[]
      */
@@ -64,7 +65,32 @@ class MenuGraphLoader
 
         $products = $this->productRepository->findActiveForRestaurant($restaurant, $cacheKeyPrefix);
         $this->productRepository->warmMenuCollections($products, $cacheKeyPrefix);
-        $this->loadIngredients($products, $cacheKeyPrefix);
+
+        // The hidden dishes of the active categories too, their ingredient
+        // links only: the Smart Waiter reads every dish's ingredient names
+        // there (OwnerTextTranslationService::ingredientDictionary()).
+        $active = [];
+        foreach ($products as $product) {
+            $active[spl_object_id($product)] = true;
+        }
+        $hidden = [];
+        foreach ($restaurant->getCategories() as $category) {
+            if (!$category->isActive()) {
+                continue;
+            }
+            foreach ($category->getProducts() as $product) {
+                if (!isset($active[spl_object_id($product)])) {
+                    $hidden[] = $product;
+                }
+            }
+        }
+        $this->productRepository->warmMenuCollections(
+            $hidden,
+            $cacheKeyPrefix === null ? null : $cacheKeyPrefix . '_hidden',
+            ['ingredientLinks', 'globalIngredientLinks'],
+        );
+
+        $this->loadIngredients([...$products, ...$hidden], $cacheKeyPrefix);
 
         return $products;
     }
