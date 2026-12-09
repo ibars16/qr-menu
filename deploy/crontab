@@ -18,6 +18,12 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 # Revendedores: pausa / reanuda los cobros con tarjeta de sus restaurantes.
 0 4 * * *   flock -n /tmp/qrmenu-resellers.lock php /app/bin/console app:resellers:sync-billing --env=prod --no-interaction >> /var/log/qrmenu/cron.log 2>&1
 
+# Caché en disco: borra las entradas caducadas. La caché de la carta cambia
+# de clave cada vez que el dueño edita algo, y el contador por IP de cada
+# visitante queda en disco; el adaptador de ficheros solo borra una entrada
+# caducada si alguien la vuelve a leer, así que sin esto solo crece.
+45 4 * * *  flock -n /tmp/qrmenu-cache-prune.lock php /app/bin/console cache:pool:prune --env=prod --no-interaction >> /var/log/qrmenu/cron.log 2>&1
+
 # Tipos de cambio de las monedas.
 30 5 * * *  flock -n /tmp/qrmenu-rates.lock php /app/bin/console app:update-exchange-rates --env=prod --no-interaction >> /var/log/qrmenu/cron.log 2>&1
 

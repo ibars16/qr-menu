@@ -20,6 +20,61 @@ paso cuenta con que los anteriores ya están hechos.
 - En nginx: `client_max_body_size 66m;`. Si no, nginx corta los vídeos antes
   de que lleguen a PHP.
 
+### Caché del navegador y gzip para los estáticos
+
+nginx sirve estos ficheros sin pasar por PHP, así que la caché se pone aquí,
+no en la app. Pueden ser `immutable` (un año) porque su contenido nunca
+cambia con el mismo nombre:
+
+- `/assets/`: `asset-map:compile` pone un hash en cada nombre.
+- `/vendor/`: cada librería va en una carpeta con su versión.
+- `/fonts/*.woff2`: llevan un hash en el nombre.
+- `/uploads/products/`, `/uploads/heroes/`, `/uploads/logos/`: cada subida
+  (y "Volver a la original") recibe un nombre aleatorio nuevo; nunca se
+  reescribe un fichero con el mismo nombre.
+
+Los `/fonts/*.css` no llevan versión en el nombre: solo 1 día.
+`/uploads/menu-imports/` son las fotos de cartas importadas, que no ve el
+cliente: sin caché pública.
+
+```nginx
+gzip on;
+gzip_comp_level 5;
+gzip_min_length 1024;
+gzip_types text/css application/javascript text/javascript application/json image/svg+xml;
+
+location ~ ^/(assets|vendor)/ {
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    try_files $uri =404;
+}
+
+location ~ ^/fonts/.+\.woff2$ {
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    try_files $uri =404;
+}
+
+location ~ ^/fonts/.+\.css$ {
+    add_header Cache-Control "public, max-age=86400";
+    try_files $uri =404;
+}
+
+location ~ ^/uploads/(products|heroes|logos)/ {
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    try_files $uri =404;
+}
+
+location ^~ /uploads/menu-imports/ {
+    add_header Cache-Control "private, no-store";
+    try_files $uri =404;
+}
+```
+
+Comprobar tras desplegar: `curl -sI https://omnimenu.app/vendor/tabler-icons/3.31.0/tabler-icons.min.css`
+debe traer `Cache-Control: public, max-age=31536000, immutable`, y con
+`-H 'Accept-Encoding: gzip'`, `Content-Encoding: gzip`. Ojo: un `add_header`
+dentro de un `location` anula los `add_header` del nivel `server` (p. ej.
+cabeceras de seguridad): si hay alguno, repetirlo en estos bloques.
+
 ## 3. Volúmenes que no se pueden perder
 
 - `public/uploads` (fotos, logos, vídeos).
@@ -132,7 +187,8 @@ php bin/console cache:warmup --env=prod
 
 - Instalar `deploy/crontab` (revendedores a las 04:00, tipos de cambio a las
   05:30, hora de Madrid). La traducción de ingredientes va **comentada**: está
-  pausada.
+  pausada. `cache:pool:prune` (04:45) borra cada día las entradas caducadas
+  de la caché en disco: sin él, `var/cache/prod/pools` solo crece.
 - Al día siguiente, revisar `/var/log/qrmenu/cron.log`.
 
 ## 11. Copias de seguridad
