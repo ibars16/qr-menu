@@ -6,7 +6,6 @@ use App\Controller\Admin\ThemeController;
 use App\Entity\ProductView;
 use App\Enum\AllergenPresence;
 use App\Repository\ProductRepository;
-use App\Repository\ProductViewRepository;
 use App\Repository\RestaurantRepository;
 use App\Service\AdminLocaleResolver;
 use App\Service\AiAccess;
@@ -16,6 +15,7 @@ use App\Service\MenuGraphLoader;
 use App\Service\MenuPreferencesResolver;
 use App\Service\MenuTranslationWarmer;
 use App\Service\OwnerTextTranslationService;
+use App\Service\PopularDishes;
 use App\Service\ProductAllergenResolver;
 use App\Service\ProductEffectiveTags;
 use App\Service\TagTranslationService;
@@ -45,14 +45,9 @@ class MenuController extends AbstractController
         private readonly AdminLocaleResolver $adminLocaleResolver,
         private readonly MenuTranslationWarmer $menuTranslationWarmer,
         private readonly MenuGraphLoader $menuGraphLoader,
+        private readonly PopularDishes $popularDishes,
     ) {
     }
-
-    // "Popular" badge (see renderMenu()): only the very top dishes, and only
-    // once there's enough real traffic to mean something — a 2-view badge on
-    // a brand-new restaurant would just look fake.
-    private const POPULAR_BADGE_LIMIT = 3;
-    private const POPULAR_BADGE_MIN_VIEWS = 10;
 
     /**
      * True whenever this request must never read or write the menu-content
@@ -114,7 +109,6 @@ class MenuController extends AbstractController
         Request $request,
         TagTranslationService $tagTranslationService,
         CategoryTranslationService $categoryTranslationService,
-        ProductViewRepository $productViewRepo,
         MenuPreferencesResolver $menuPreferencesResolver,
         ProductAllergenResolver $allergenResolver,
         TranslatorInterface $translator,
@@ -134,7 +128,7 @@ class MenuController extends AbstractController
             ], new Response(status: Response::HTTP_SERVICE_UNAVAILABLE));
         }
 
-        return $this->renderMenu($restaurant, $request, $em, $tagTranslationService, $categoryTranslationService, $productViewRepo, $menuPreferencesResolver, $allergenResolver, $translator, $ownerTextTranslationService);
+        return $this->renderMenu($restaurant, $request, $em, $tagTranslationService, $categoryTranslationService, $menuPreferencesResolver, $allergenResolver, $translator, $ownerTextTranslationService);
     }
 
     // Backwards-compat redirect for QR codes already printed with the old table URL.
@@ -344,7 +338,6 @@ class MenuController extends AbstractController
         EntityManagerInterface $em,
         TagTranslationService $tagTranslationService,
         CategoryTranslationService $categoryTranslationService,
-        ProductViewRepository $productViewRepo,
         MenuPreferencesResolver $menuPreferencesResolver,
         ProductAllergenResolver $allergenResolver,
         TranslatorInterface $translator,
@@ -634,17 +627,8 @@ class MenuController extends AbstractController
             }
         }
 
-        // "Popular" badge — the top few most-viewed dishes over the last 30
-        // days, but only once each has real traffic behind it (see the two
-        // POPULAR_BADGE_* constants); an under-trafficked restaurant simply
-        // shows no badges at all rather than a misleading one.
-        $popularProductIds = array_values(array_map(
-            static fn (array $row) => $row['product']->getId(),
-            array_filter(
-                $productViewRepo->topProducts($restaurant, new \DateTimeImmutable('-30 days'), self::POPULAR_BADGE_LIMIT),
-                static fn (array $row) => $row['views'] >= self::POPULAR_BADGE_MIN_VIEWS
-            )
-        ));
+        // "Popular" badge: ids only, kept an hour per restaurant (PopularDishes).
+        $popularProductIds = $this->popularDishes->ids($restaurant);
 
         // Owner texts (tagline, price labels, set-menu description/sections)
         // and ingredient names: read their stored translations for

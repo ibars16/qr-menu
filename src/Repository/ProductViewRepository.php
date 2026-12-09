@@ -50,6 +50,33 @@ class ProductViewRepository extends ServiceEntityRepository
     }
 
     /**
+     * Same ranking as topProducts(), as bare ids — nothing hydrated, no
+     * join to product: the public menu's "Popular" badge (PopularDishes)
+     * only needs to know which dishes.
+     *
+     * @return list<array{productId: int, views: int}>
+     */
+    public function topProductIds(Restaurant $restaurant, \DateTimeImmutable $since, int $limit): array
+    {
+        $rows = $this->createQueryBuilder('v')
+            ->select('IDENTITY(v.product) AS productId', 'COUNT(v.id) AS views')
+            ->andWhere('v.restaurant = :restaurant')
+            ->andWhere('v.createdAt >= :since')
+            ->setParameter('restaurant', $restaurant)
+            ->setParameter('since', $since)
+            ->groupBy('v.product')
+            ->orderBy('views', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_map(
+            static fn (array $row) => ['productId' => (int) $row['productId'], 'views' => (int) $row['views']],
+            $rows
+        );
+    }
+
+    /**
      * Day-bucketed view counts for $restaurant since $since, ascending,
      * inclusive of days with zero views only if a row exists that day (the
      * caller fills gap days). Uses a native query (DATE()) rather than DQL
