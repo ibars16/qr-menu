@@ -27,7 +27,9 @@ use Psr\Log\LoggerInterface;
  *   MAX_EARLIER_CHARS: past either, the oldest go first and a warning
  *   (no message text) is logged.
  * - what the customer must avoid (getNeeds()): CustomerNeeds found by
- *   SmartWaiterNeedsDetector, only ever merged in (addNeeds()); and the
+ *   SmartWaiterNeedsDetector, merged in (addNeeds()), and only ever
+ *   removed when the customer clearly says they can have it after all
+ *   (applyDetection() with a NeedsClearing); and the
  *   customer messages whose detection failed (getPendingDetection()), to
  *   be detected again with the next one — nothing said goes unchecked.
  *
@@ -127,8 +129,19 @@ final class SmartWaiterConversationStore
     /** Merges $needs into what this conversation already knows (never removes anything) and clears the pending detection. */
     public function addNeeds(string $conversationId, int $restaurantId, CustomerNeeds $needs): CustomerNeeds
     {
+        return $this->applyDetection($conversationId, $restaurantId, $needs, NeedsClearing::none());
+    }
+
+    /**
+     * One needs detection: what was found is merged in (never removing
+     * anything), THEN what the customer clearly said they can have after
+     * all goes (CustomerNeeds::without() — $clearing is already checked,
+     * see SmartWaiterNeedsDetector::clearing()). Clears the pending detection.
+     */
+    public function applyDetection(string $conversationId, int $restaurantId, CustomerNeeds $needs, NeedsClearing $clearing): CustomerNeeds
+    {
         $data = $this->load($conversationId, $restaurantId);
-        $merged = CustomerNeeds::fromArray($data['needs'])->merge($needs);
+        $merged = CustomerNeeds::fromArray($data['needs'])->merge($needs)->without($clearing);
         $data['needs'] = $merged->toArray();
         $data['pending_detection'] = [];
         $this->save($conversationId, $restaurantId, $data);

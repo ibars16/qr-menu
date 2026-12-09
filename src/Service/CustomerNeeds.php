@@ -54,6 +54,26 @@ final readonly class CustomerNeeds
         );
     }
 
+    /**
+     * Without what the customer clearly said they can have after all
+     * (only SmartWaiterConversationStore::applyDetection() calls it):
+     * those allergens, or with allAllergies every allergen and "other".
+     * Diets always stay — "no allergies" says nothing about being vegan.
+     * "allergy" (the staff sentence) goes only once nothing is left to
+     * avoid. Nothing to clear: the very same needs.
+     */
+    public function without(NeedsClearing $clearing): self
+    {
+        if ($clearing->isEmpty()) {
+            return $this;
+        }
+
+        $avoid = $clearing->allAllergies ? [] : array_values(array_diff($this->avoid, $clearing->codes));
+        $other = $clearing->allAllergies ? false : $this->other;
+
+        return new self($avoid, $this->diets, $this->allergy && ($avoid !== [] || $other), $other);
+    }
+
     /** @return list<string> the avoided allergens in plain English (e.g. "tree nuts") */
     public function avoidWords(): array
     {

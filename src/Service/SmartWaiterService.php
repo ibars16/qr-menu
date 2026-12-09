@@ -67,7 +67,7 @@ final class SmartWaiterService
         // Step 1: what this customer must avoid — a small AI call on what
         // they just wrote (plus any message whose detection failed before),
         // merged into what the conversation already knows.
-        [$detected, $detectionAttempts, $language] = $this->needsDetector->detect(
+        [$detected, $detectionAttempts, $language, $clearing] = $this->needsDetector->detect(
             [...$this->conversationStore->getPendingDetection($conversationId, $restaurantId), $userMessage],
             $this->conversationStore->getLastReply($conversationId, $restaurantId),
             $until,
@@ -78,7 +78,9 @@ final class SmartWaiterService
             // is remembered (said, unanswered) and detected again next time.
             return $this->fail($restaurant, $log, $detectionAttempts, $conversationId, $userChatMessage, pendingDetection: true);
         }
-        $needs = $this->conversationStore->addNeeds($conversationId, $restaurantId, $detected);
+        // Merged in; a restriction goes only when the customer clearly said
+        // they can have it after all ($clearing, checked by the detector).
+        $needs = $this->conversationStore->applyDetection($conversationId, $restaurantId, $detected, $clearing);
 
         // Steps 2–3: the dishes sorted for those needs (SmartWaiterDishFit), then the answer.
         [$aiRequest, $complexity, $anySuitable, $cardIds, $sentIds] = $this->requestBuilder->request(
