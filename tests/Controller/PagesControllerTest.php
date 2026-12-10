@@ -129,7 +129,7 @@ final class PagesControllerTest extends WebTestCase
         }
     }
 
-    /** The chat's line links to /privacidad#comensales: that section exists in every language; and the legal notice credits Open Food Facts under the ODbL. */
+    /** The chat's line links to /privacidad#comensales: that section exists in every language; and the legal notice credits Open Food Facts and links the ODbL download. */
     public function testPrivacyHasTheDinersSectionAndLegalNoticeTheOpenDataInEveryLanguage(): void
     {
         foreach (['es', 'en', 'fr', 'de', 'it', 'pt'] as $locale) {
@@ -137,6 +137,7 @@ final class PagesControllerTest extends WebTestCase
             self::assertCount(1, $crawler->filter('.legal h2#comensales'), $locale);
 
             $crawler = $this->client->request('GET', '/aviso-legal?lang=' . $locale);
+            self::assertCount(1, $crawler->filter('.legal a[href="/datos/ingredientes-odbl.csv"]'), $locale);
             self::assertCount(1, $crawler->filter('.legal a[href="https://opendatacommons.org/licenses/odbl/1-0/"]'), $locale);
             self::assertStringContainsString('Open Food Facts', $crawler->filter('.legal')->text(), $locale);
         }
