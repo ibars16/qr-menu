@@ -26,10 +26,17 @@ use Symfony\Component\Process\Process;
  *
  * The PHP binary comes from PhpExecutableFinder, not PHP_BINARY: under
  * php-fpm PHP_BINARY is the php-fpm executable itself, which can't run
- * bin/console, and since the spawn is backgrounded with its output thrown
- * away the batch would just sit at UPLOADED forever, silently. Under
+ * bin/console, and since the spawn is backgrounded the batch would just
+ * sit at UPLOADED forever, with only menu-import.log to say why. Under
  * `php -S` / CLI the finder returns PHP_BINARY as before; under fpm it finds
  * the CLI php next to it (PHP_BINDIR/php), or the PHP_BINARY env var if set.
+ *
+ * Its output (stdout and stderr: Monolog's prod handlers write to
+ * php://stderr, and so do PHP fatals and out-of-memory errors) is appended
+ * to <logs dir>/menu-import.log, never thrown away: a failed import must
+ * leave a trace. logrotate keeps that file small (deploy/PRODUCCION.md).
+ * If the file can't be written the redirection would make the shell fail
+ * before php even starts, so it falls back to /dev/null with a warning.
  *
  * This is a real, working stand-in for a proper queue, not a shortcut
  * pretending to be one — see BatchProcessingTriggerInterface's docblock for
@@ -40,6 +47,7 @@ final class ProcessSpawningBatchProcessingTrigger implements BatchProcessingTrig
     public function __construct(
         private readonly string $projectDir,
         private readonly string $kernelEnvironment,
+        private readonly string $logsDir,
         private readonly LoggerInterface $logger,
         private readonly PhpExecutableFinder $phpFinder = new PhpExecutableFinder(),
     ) {}
@@ -55,11 +63,12 @@ final class ProcessSpawningBatchProcessingTrigger implements BatchProcessingTrig
         }
 
         $commandLine = sprintf(
-            'nohup %s %s app:menu-import:process-batch %d --env=%s > /dev/null 2>&1 &',
+            'nohup %s %s app:menu-import:process-batch %d --env=%s >> %s 2>&1 &',
             escapeshellarg($php),
             escapeshellarg($this->projectDir . '/bin/console'),
             $batch->getId(),
             escapeshellarg($this->kernelEnvironment),
+            escapeshellarg($this->logFile($batch)),
         );
 
         $process = Process::fromShellCommandline($commandLine);
@@ -78,5 +87,21 @@ final class ProcessSpawningBatchProcessingTrigger implements BatchProcessingTrig
             // command can still finish by hand.
             $this->logger->error('Failed to spawn background menu-import processing', ['batchId' => $batch->getId(), 'exception' => $e]);
         }
+    }
+
+    /** <logs dir>/menu-import.log, or /dev/null if it can't be appended to. */
+    private function logFile(MenuImportBatch $batch): string
+    {
+        $file = $this->logsDir . '/menu-import.log';
+        if (!is_dir($this->logsDir)) {
+            @mkdir($this->logsDir, 0775, true);
+        }
+        if (is_file($file) ? is_writable($file) : (is_dir($this->logsDir) && is_writable($this->logsDir))) {
+            return $file;
+        }
+
+        $this->logger->warning('Background menu-import log file is not writable; its output is discarded', ['batchId' => $batch->getId(), 'file' => $file]);
+
+        return '/dev/null';
     }
 }

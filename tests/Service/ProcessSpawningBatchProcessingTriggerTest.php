@@ -27,8 +27,12 @@ final class ProcessSpawningBatchProcessingTriggerTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (glob($this->workDir . '/*') ?: [] as $file) {
-            unlink($file);
+        $files = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($this->workDir, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::CHILD_FIRST,
+        );
+        foreach ($files as $file) {
+            $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
         }
         rmdir($this->workDir);
     }
@@ -41,7 +45,7 @@ final class ProcessSpawningBatchProcessingTriggerTest extends TestCase
         chmod($fakePhp, 0755);
 
         $logger = $this->logger();
-        $trigger = new ProcessSpawningBatchProcessingTrigger($this->workDir, 'prod', $logger, $this->finder($fakePhp));
+        $trigger = new ProcessSpawningBatchProcessingTrigger($this->workDir, 'prod', $this->workDir . '/log', $logger, $this->finder($fakePhp));
         $trigger->trigger($this->batch(42));
 
         // The real work is backgrounded: give the detached fake binary a moment.
@@ -54,10 +58,59 @@ final class ProcessSpawningBatchProcessingTriggerTest extends TestCase
         self::assertSame([], $logger->records);
     }
 
+    public function testAppendsStdoutAndStderrToTheMenuImportLog(): void
+    {
+        $logFile = $this->workDir . '/log/menu-import.log';
+        mkdir($this->workDir . '/log');
+        file_put_contents($logFile, "earlier line\n");
+        $fakePhp = $this->fakePhp("echo \"out \$3\"\necho \"err \$3\" >&2\n");
+
+        $logger = $this->logger();
+        (new ProcessSpawningBatchProcessingTrigger($this->workDir, 'prod', $this->workDir . '/log', $logger, $this->finder($fakePhp)))
+            ->trigger($this->batch(42));
+
+        $this->waitFor(fn () => str_contains((string) file_get_contents($logFile), 'err 42'));
+        $log = file_get_contents($logFile);
+        self::assertStringStartsWith("earlier line\n", $log, 'appended, never truncated');
+        self::assertStringContainsString('out 42', $log);
+        self::assertStringContainsString('err 42', $log);
+        self::assertSame([], $logger->records);
+    }
+
+    public function testCreatesTheLogsDirWhenMissing(): void
+    {
+        $logFile = $this->workDir . '/new/logs/menu-import.log';
+        $fakePhp = $this->fakePhp("echo \"out \$3\"\n");
+
+        (new ProcessSpawningBatchProcessingTrigger($this->workDir, 'prod', $this->workDir . '/new/logs', $this->logger(), $this->finder($fakePhp)))
+            ->trigger($this->batch(5));
+
+        $this->waitFor(fn () => is_file($logFile) && str_contains((string) file_get_contents($logFile), 'out 5'));
+        self::assertStringContainsString('out 5', file_get_contents($logFile));
+    }
+
+    public function testStillSpawnsWithAWarningWhenTheLogCanNotBeWritten(): void
+    {
+        // A regular file where the logs dir should be: mkdir fails, even as root.
+        file_put_contents($this->workDir . '/not-a-dir', '');
+        $argsFile = $this->workDir . '/args.txt';
+        $fakePhp = $this->fakePhp('echo "$@" > ' . escapeshellarg($argsFile) . "\n");
+
+        $logger = $this->logger();
+        (new ProcessSpawningBatchProcessingTrigger($this->workDir, 'prod', $this->workDir . '/not-a-dir/log', $logger, $this->finder($fakePhp)))
+            ->trigger($this->batch(9));
+
+        $this->waitFor(fn () => is_file($argsFile));
+        self::assertSame($this->workDir . '/bin/console app:menu-import:process-batch 9 --env=prod', trim(file_get_contents($argsFile)));
+        self::assertCount(1, $logger->records);
+        self::assertSame('warning', $logger->records[0]['level']);
+        self::assertSame(9, $logger->records[0]['context']['batchId']);
+    }
+
     public function testLogsAnErrorAndSpawnsNothingWhenNoPhpIsFound(): void
     {
         $logger = $this->logger();
-        $trigger = new ProcessSpawningBatchProcessingTrigger($this->workDir, 'prod', $logger, $this->finder(false));
+        $trigger = new ProcessSpawningBatchProcessingTrigger($this->workDir, 'prod', $this->workDir . '/log', $logger, $this->finder(false));
         $trigger->trigger($this->batch(7));
 
         self::assertCount(1, $logger->records);
@@ -71,6 +124,24 @@ final class ProcessSpawningBatchProcessingTriggerTest extends TestCase
 
         self::assertIsString($php);
         self::assertStringNotContainsString('php-fpm', $php);
+    }
+
+    private function fakePhp(string $body): string
+    {
+        $fakePhp = $this->workDir . '/fake-php';
+        file_put_contents($fakePhp, "#!/bin/sh\n" . $body);
+        chmod($fakePhp, 0755);
+
+        return $fakePhp;
+    }
+
+    /** The real work is backgrounded: give the detached fake binary a moment. */
+    private function waitFor(\Closure $condition): void
+    {
+        for ($i = 0; $i < 50 && !$condition(); ++$i) {
+            usleep(20_000);
+            clearstatcache();
+        }
     }
 
     private function finder(string|false $result): PhpExecutableFinder

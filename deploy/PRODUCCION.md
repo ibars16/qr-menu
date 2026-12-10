@@ -151,7 +151,27 @@ variables (vacías en dev y test, donde no cambian nada):
 - Los warnings de la IA (camarero, importar carta) ya salen en producción por
   `php://stderr` con el handler `ai_warnings` de `config/packages/monolog.yaml`.
   Comprobar que se recogen (docker logs o lo que use el servidor).
-- logrotate para `/var/log/qrmenu/cron.log` y cualquier otro fichero de log.
+- La importación de cartas en segundo plano (la lanza la web, no el cron)
+  escribe su salida y sus errores, incluidos los fatales de PHP y "sin
+  memoria", en `var/log/menu-import.log` (`%kernel.logs_dir%`). `var/log`
+  es un volumen (sección 3) y tiene que poder escribirlo el usuario de
+  php-fpm: si no, la importación funciona igual pero sin log, con un
+  warning.
+- logrotate para `/var/log/qrmenu/cron.log` y para `var/log/*.log` (la ruta
+  del volumen en el servidor). Sin `copytruncate`: cada importación y cada
+  cron vuelven a abrir el fichero.
+
+  ```
+  /var/log/qrmenu/cron.log /RUTA/DEL/VOLUMEN/var/log/*.log {
+      daily
+      rotate 14
+      maxsize 50M
+      compress
+      delaycompress
+      missingok
+      notifempty
+  }
+  ```
 
 ## 8. En cada despliegue
 

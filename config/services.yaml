@@ -235,6 +235,7 @@ services:
         arguments:
             $projectDir: '%kernel.project_dir%'
             $kernelEnvironment: '%kernel.environment%'
+            $logsDir: '%kernel.logs_dir%'
             $logger: '@monolog.logger.menu_import'
 
     App\Service\BatchProcessingTriggerInterface:
