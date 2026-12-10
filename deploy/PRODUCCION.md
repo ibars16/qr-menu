@@ -78,6 +78,14 @@ cabeceras de seguridad): si hay alguno, repetirlo en estos bloques.
 ## 3. Volúmenes que no se pueden perder
 
 - `public/uploads` (fotos, logos, vídeos).
+- `var/ai_photo_originals`: la foto del dueño guardada aparte mientras el
+  plato lleva su versión "Mejorar con IA". "Volver a la original" solo
+  mira si el fichero existe (no hay columna en la BD): si esta carpeta no
+  es un volumen, cada despliegue borra todos los originales sin avisar.
+  Debe poder escribirla el usuario de php-fpm. Mejor en el mismo volumen
+  (o disco) que `public/uploads`: las fotos se mueven entre las dos con
+  `rename()`, que entre discos distintos pasa a ser copiar y borrar.
+  `var/ai_photo_drafts` no hace falta: son borradores de un día.
 - Los datos de Postgres.
 - `var/log`.
 - Las sesiones, si se guardan en disco (paso 6).
@@ -213,7 +221,9 @@ php bin/console cache:warmup --env=prod
 
 ## 11. Copias de seguridad
 
-- `pg_dump` diario y copia de `public/uploads`, las dos fuera del servidor.
+- `pg_dump` diario y copia de `public/uploads` y `var/ai_photo_originals`
+  (las dos carpetas a la vez), todo fuera del servidor. Restaurar las fotos
+  sin los originales solo pierde "Volver a la original".
 - Probar a restaurar una copia al menos una vez.
 
 ## 12. Prueba final sin navegador
