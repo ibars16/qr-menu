@@ -397,6 +397,15 @@
     .dish-card .front-img img, .dish-card .front-img video.dish-clip { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s cubic-bezier(0.22,1,0.36,1); }
     .cover-backdrop { position: absolute; inset: -24px; z-index: -1; background: center / cover no-repeat; filter: blur(18px) brightness(0.85); pointer-events: none; }
     .dish-card:hover .front-img img, .dish-card:hover .front-img video.dish-clip { transform: scale(1.045); }
+    /* Vertical or square photo/clip (.is-portrait, decided server-side from
+       its size): whole and centered in the same fixed box, so every card
+       stays the same size; the sides show the card itself (transparent →
+       each theme's own --cf-bg). The owner's clip framing (inline
+       object-position) only applies to a cropped clip, and no hover zoom,
+       which would crop the edges. */
+    .dish-card .front-img.is-portrait { background: transparent; }
+    .dish-card .front-img.is-portrait img, .dish-card .front-img.is-portrait video.dish-clip { object-fit: contain; object-position: center !important; }
+    .dish-card:hover .front-img.is-portrait img, .dish-card:hover .front-img.is-portrait video.dish-clip { transform: none; }
 
     /* No-photo placeholder — a warm brand-colored panel with an icon and
        the dish name, styled to look intentional rather than a broken
@@ -812,6 +821,13 @@
                                 {% set cardBadge = 'spicy' %}
                             {% endif %}
                             {% set textRow = not product.image %}
+                            {# Vertical or square photo/clip (shown width / height ≤ 1): whole
+                               and centered in the card and the detail sheet instead of cropped
+                               (CSS .is-portrait). Decided here, so it never flashes cropped. A
+                               clip's own ffprobe ratio, else its poster's / the photo's. #}
+                            {% set mediaRatio = product.image and product.videoClip ? product.videoAspectRatio : null %}
+                            {% if product.image and mediaRatio is null %}{% set mediaRatio = image_aspect_ratio('products/' ~ product.image) %}{% endif %}
+                            {% set mediaPortrait = mediaRatio is not null and mediaRatio <= 1 %}
                             <div class="dish-card{{ textRow ? ' dish-row' : '' }}" onclick="openDishModal(this)" role="button" tabindex="0" aria-label="{{ 'dish.view_detail_aria'|trans({'%name%': pT.name}, 'menu_public', locale) }}" data-product-id="{{ product.id }}" data-tags="{% for tag in productTags[product.id]|default([]) %}{{ tag.id }} {% endfor %}" data-allergens="{% for a in productAllergens[product.id]|default([]) %}{{ a.code }}:{{ a.presence }} {% endfor %}">
                                 {% if textRow %}
                                     {# No photo: a plain text row (see conversation
@@ -834,7 +850,7 @@
                                         </div>
                                     </div>
                                 {% else %}
-                                <div class="front-img">
+                                <div class="front-img{{ mediaPortrait ? ' is-portrait' }}">
                                     {# videoClip requires image too — image is the <video poster> AND
                                        the fallback for anything that can't/shouldn't play a clip (see
                                        Product::$videoClip's own docblock). A clip with no poster never
@@ -867,7 +883,7 @@
                                    Smart Waiter's dish cards (_smart_waiter.html.twig), which are built
                                    from this card — same currency and RTL markup as the rest of the page. #}
                                 <template class="dish-price-one">{{ priceMacro.oneLine(product, currency, currencyDisplay, locale) }}</template>
-                                <template class="dish-tpl">
+                                <template class="dish-tpl"{% if mediaPortrait %} data-portrait-ratio="{{ mediaRatio }}"{% endif %}>
                                     {# No photo → nothing here: openDishModal() (_search_js.html.twig)
                                        finds no img/video, leaves #dish-modal-photo empty and the
                                        structure's .dish-modal-photo:empty rule collapses it. #}

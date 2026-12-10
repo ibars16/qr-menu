@@ -73,9 +73,17 @@ function openDishModal(card, opts) {
     const content   = tpl.content.cloneNode(true);
     const photoNode = content.querySelector('img, video');
     photoWrap.innerHTML = '';
+    photoWrap.classList.remove('is-portrait');
+    photoWrap.style.aspectRatio = '';
     body.innerHTML = '';
     if (photoNode) {
         photoWrap.appendChild(photoNode);
+        // Vertical/square: whole, in its own shape (data set server-side
+        // on the card's template — see .is-portrait in _structure.html.twig).
+        if (tpl.dataset.portraitRatio) {
+            photoWrap.style.aspectRatio = tpl.dataset.portraitRatio;
+            photoWrap.classList.add('is-portrait');
+        }
         // The grid's own clips are gated by the IntersectionObserver above
         // (several could be on screen at once); the modal only ever shows
         // one dish at a time, so it can just play as soon as it's inserted.

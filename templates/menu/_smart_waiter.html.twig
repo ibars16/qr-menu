@@ -93,6 +93,9 @@
     @media (prefers-reduced-motion: reduce) { .sw-card { transition: none; } .sw-card:hover { transform: none; } }
     /* Photo on top, full width, cropped (never stretched). */
     .sw-card-img { display: block; width: 100%; height: 140px; object-fit: cover; background: var(--surface-2, transparent); }
+    /* Vertical or square dish photo (its menu card's .front-img.is-portrait):
+       whole and centered, same height; the sides show the card itself. */
+    .sw-card-img.is-portrait { object-fit: contain; background: transparent; }
     /* Name (up to two lines) | price and arrow, at the end of the line. */
     .sw-card-text { display: flex; align-items: center; gap: 10px; padding: 9px 12px 10px; }
     .sw-card-name {
@@ -372,7 +375,7 @@
             const src = photo ? photo.getAttribute('src') : (clip ? clip.getAttribute('poster') : null);
             if (src) {
                 const img = document.createElement('img');
-                img.className = 'sw-card-img';
+                img.className = 'sw-card-img' + (dishCard.querySelector('.front-img.is-portrait') ? ' is-portrait' : '');
                 img.src = src;
                 img.alt = '';
                 btn.appendChild(img);

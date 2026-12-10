@@ -1501,6 +1501,29 @@
        top padding (see further down) is what then gives the dish name its
        breathing room under the grip/× — not anything here. */
     .dish-modal-photo:empty { display: none; }
+    /* Vertical or square photo/clip (.is-portrait, set by openDishModal()
+       in _search_js.html.twig from the card template's data-portrait-ratio,
+       decided server-side — standard/show.html.twig): always
+       whole, never cropped. The box takes the photo's own shape (inline
+       aspect-ratio) up to a max height that leaves the dish name in view
+       on a phone; past it the photo is centered and the sides show the
+       sheet itself (transparent → each theme's own --cb-bg, glass's
+       translucent one included). object-position !important: a clip's
+       inline drag-to-frame position is for the cropped cards only. The
+       photo is absolute so its size never depends on how a browser
+       resolves 100% of an aspect-ratio height (older iOS Safari).
+       Landscape photos keep the 300px cover box above. svh after vh: the
+       small viewport (Safari/Chrome bars shown), ignored where unknown. */
+    .dish-modal-photo.is-portrait {
+        height: auto; background: transparent;
+        max-height: min(55vh, 30rem); max-height: min(55svh, 30rem);
+    }
+    .dish-modal-photo.is-portrait img, .dish-modal-photo.is-portrait video.dish-clip {
+        position: absolute; inset: 0;
+        object-fit: contain; object-position: center !important;
+    }
+    /* A shorter fade into the body, so the bottom of the dish still shows. */
+    .dish-modal-photo.is-portrait::after { height: 1.5rem; }
 
     /* Bottom scroll fade — "there's more below". Sibling of .dish-modal-
        scroll, not a pseudo-element inside it: a pseudo would be generated
