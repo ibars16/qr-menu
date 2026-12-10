@@ -200,6 +200,10 @@ recibir un 200 (o un error de la app en el log, nunca un 400 de firma).
 
 ## 7. Logs
 
+La política de privacidad (apartado 7) promete que las IP de los registros
+del servidor se borran a los **14 días**: los registros de nginx, los de los
+contenedores (docker) y los de la app no pueden guardarse más.
+
 - Los warnings de la IA (camarero, importar carta) ya salen en producción por
   `php://stderr` con el handler `ai_warnings` de `config/packages/monolog.yaml`.
   Comprobar que se recogen (docker logs o lo que use el servidor).
@@ -217,6 +221,7 @@ recibir un 200 (o un error de la app en el log, nunca un 400 de firma).
   /var/log/qrmenu/cron.log /RUTA/DEL/VOLUMEN/var/log/*.log {
       daily
       rotate 14
+      maxage 14
       maxsize 50M
       compress
       delaycompress
@@ -224,6 +229,47 @@ recibir un 200 (o un error de la app en el log, nunca un 400 de firma).
       notifempty
   }
   ```
+- **nginx** (sus registros llevan la IP de cada visita): 14 días, en
+  `/etc/logrotate.d/nginx` (sustituye al que trae el paquete):
+
+  ```
+  /var/log/nginx/*.log {
+      daily
+      rotate 14
+      maxage 14
+      missingok
+      notifempty
+      compress
+      delaycompress
+      sharedscripts
+      postrotate
+          [ -f /var/run/nginx.pid ] && kill -USR1 `cat /var/run/nginx.pid`
+      endscript
+  }
+  ```
+
+  Si nginx va en un contenedor y escribe a stdout/stderr, cuenta como un
+  registro de docker (abajo).
+- **docker** (los avisos de la IA y todo lo que los contenedores escriben en
+  stdout/stderr): a journald, que borra lo que pase de 14 días. En
+  `/etc/docker/daemon.json`:
+
+  ```json
+  { "log-driver": "journald" }
+  ```
+
+  y en `/etc/systemd/journald.conf`, sección `[Journal]`:
+
+  ```
+  MaxRetentionSec=14day
+  ```
+
+  Después `systemctl restart systemd-journald` y `systemctl restart docker`.
+  El driver solo se aplica a los contenedores creados después: recrearlos.
+  Comprobar con `docker inspect -f '{{.HostConfig.LogConfig.Type}}'
+  <contenedor>` (debe decir `journald`). No usar `max-size`/`max-file`:
+  limitan el tamaño, no la antigüedad, y con poco tráfico una IP podría
+  pasar de 14 días.
 
 ## 8. En cada despliegue
 
@@ -310,7 +356,12 @@ cuenta (filas, ficheros y MB por apartado): úsalo a mano para ver qué haría.
 ## 11. Copias de seguridad
 
 - `pg_dump` diario y copia de `public/uploads` y `var/ai_photo_originals`
-  (las dos carpetas a la vez), todo fuera del servidor. Restaurar las fotos
+  (las dos carpetas a la vez), todo fuera del servidor.
+- **Se guardan 30 días** y las más antiguas se borran: la política de
+  privacidad (apartado 7) y los términos (apartado 18) lo prometen. Con
+  ficheros, por ejemplo `find /RUTA/COPIAS -type f -mtime +30 -delete`
+  tras cada copia; en un bucket, una regla de ciclo de vida que borre a los
+  30 días. Ninguna copia (ni las «mensuales») puede vivir más. Restaurar las fotos
   sin los originales solo pierde "Volver a la original".
 - Probar a restaurar una copia al menos una vez.
 
@@ -329,6 +380,8 @@ cuenta (filas, ficheros y MB por apartado): úsalo a mano para ver qué haría.
   `STRIPE_PRICE_*`.
 - **Stripe:** activar el email de "pago fallido" al cliente.
 - **Legal:** rellenar `config/legal.yaml` (empresa, datos fiscales…).
+- **Plazos que promete la privacidad:** registros de nginx, docker (journald)
+  y la app a 14 días (sección 7) y copias de seguridad a 30 días (sección 11).
 - **IA:** `GEMINI_API_KEY`, de un proyecto **con facturación** (las
   condiciones de Google no permiten el nivel gratuito a usuarios del EEE):
   la usan todos los restaurantes. `GROQ_API_KEY`, **de pago**: restaurantes
