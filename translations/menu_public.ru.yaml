@@ -66,7 +66,9 @@ chat:
     greeting: "Здравствуйте! Спрашивайте что угодно о меню — рекомендации, ингредиенты, аллергены или что-то ещё."
     placeholder: "Введите ваш вопрос…"
     send: "Отправить"
-    disclaimer: "Ответы сгенерированы ИИ. При серьёзной аллергии, пожалуйста, уточните у персонала."
+    disclaimer: "Отвечает внешний ИИ: не пишите личные данные. При серьёзной аллергии уточните у персонала."
+    # Link under the chat to the privacy policy's diners section (/privacidad#comensales).
+    privacy: "Конфиденциальность"
     error_fallback: "Извините, сейчас не получается ответить — пожалуйста, обратитесь к персоналу."
     daily_limit: "Сегодня я уже ответил на много вопросов; наш персонал с радостью вам поможет."
     # Fixed closing sentence our code adds when the customer has an allergy (SmartWaiterStaffNote).

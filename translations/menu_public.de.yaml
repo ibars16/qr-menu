@@ -66,7 +66,9 @@ chat:
     greeting: "Hallo! Fragen Sie mich alles zur Speisekarte — Empfehlungen, Zutaten, Allergien oder etwas anderes."
     placeholder: "Frage eingeben…"
     send: "Senden"
-    disclaimer: "KI-generierte Antworten. Bei schweren Allergien bitte beim Personal nachfragen."
+    disclaimer: "Antworten einer externen KI: keine persönlichen Daten. Schwere Allergie? Fragen Sie das Personal."
+    # Link under the chat to the privacy policy's diners section (/privacidad#comensales).
+    privacy: "Datenschutz"
     error_fallback: "Entschuldigung, im Moment keine Antwort möglich — bitte fragen Sie unser Personal."
     daily_limit: "Ich habe heute schon viele Fragen beantwortet; unser Personal hilft Ihnen gerne weiter."
     # Fixed closing sentence our code adds when the customer has an allergy (SmartWaiterStaffNote).

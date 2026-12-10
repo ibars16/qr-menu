@@ -25,7 +25,7 @@
 <p>If the paid period ends without being renewed, your public menu stops being visible and the AI features are blocked until you pay again. If a card renewal fails, you have a 3-day margin to sort it out before the lock. Your data is kept and the menu is visible again as soon as the subscription is reactivated.</p>
 
 <h2>8. Restaurants of a reseller</h2>
-<p>If your restaurant signed up through a reseller, the price, payment and renewal are agreed with that reseller, not with us. If the reseller stops paying its subscription, your restaurant's menu may stop being shown until the reseller sorts it out.</p>
+<p>If your restaurant signed up through a reseller, the price, payment and renewal are agreed with that reseller, not with us. If the reseller stops paying its subscription, your restaurant's menu may stop being shown until the reseller sorts it out. The reseller has full access to your panel.</p>
 
 <h2>9. Resellers</h2>
 <p>Resellers (companies that manage the menus of several restaurants) have their own pricing:</p>
@@ -34,6 +34,7 @@
     <li><strong>Yearly plan:</strong> {{ reseller_yearly }} per year, with {{ reseller_included_restaurants }} restaurants included, and {{ reseller_extra_yearly }} per year for each additional restaurant.</li>
     <li>VAT included. Sections 5, 6 and 7 also apply.</li>
 </ul>
+<p>As a reseller, you may only use your restaurants' data to provide them with the service, and you must tell them that you have access to their panel.</p>
 
 <h2>10. Your menu's content</h2>
 <p>Your menu's content (dishes, prices, descriptions, allergens, photos and videos) is your responsibility. You must hold the rights to the images and texts you upload, and check that the allergen information is correct.</p>
@@ -51,10 +52,25 @@
 <p>To the extent permitted by law, we are not liable for indirect damages, such as lost sales, arising from the use of the service or its interruption.</p>
 
 <h2>15. Closing your account</h2>
-<p>To close your account and delete your data, write to the contact email. We explain it in the <a href="{{ path('app_privacy') }}">Privacy Policy</a>.</p>
+<p>To close your account and delete your data, write to the contact email; if your restaurant is managed by a reseller, you can ask the reseller or us. We explain it in the <a href="{{ path('app_privacy') }}">Privacy Policy</a>.</p>
 
 <h2>16. Applicable law</h2>
 <p>These terms are governed by Spanish law.</p>
 
 <h2>17. Contact</h2>
 <p>For any questions about these terms, write to us at {{ legal_email(locale) }}.</p>
+
+<h2>18. Processing on your behalf</h2>
+<p>When your customers use your public menu, you (the restaurant) are the controller of their data and {{ brand_name }} processes it on your behalf, as a processor (Article 28 GDPR). This section is the data processing agreement:</p>
+<ul>
+    <li><strong>Subject matter and duration:</strong> showing your menu, giving you visit statistics and answering your customers with the virtual waiter, for as long as your account exists.</li>
+    <li><strong>Data and data subjects:</strong> from your customers, the messages they write to the virtual waiter (which may include allergies or other health data), the dishes they open (without identifying them) and, temporarily, their IP address; from your team, their name and email.</li>
+    <li><strong>Instructions:</strong> we only process this data to provide the service and on your instructions, which are these terms and what you set up in the panel.</li>
+    <li><strong>Confidentiality and security:</strong> the people who access the data are bound by confidentiality, and we apply appropriate security measures (encrypted connections, encrypted passwords, restricted access and backups).</li>
+    <li><strong>Sub-processors:</strong> you authorise us to use the providers listed in the <a href="{{ path('app_privacy') }}">Privacy Policy</a> (section 3). We will tell you before adding or replacing any of them and you may object; if we cannot reach an agreement, you may close your account.</li>
+    <li><strong>Data subjects' rights:</strong> if a customer asks us to exercise their rights, we will pass the request on to you and help you respond.</li>
+    <li><strong>Personal data breaches:</strong> if we suffer one affecting this data, we will notify you without undue delay, with the information you need to report it.</li>
+    <li><strong>End of the service:</strong> when you close your account, we delete the data (also from backups, within 30 days at most), except what the law requires us to keep. Before that, you can ask us for a copy.</li>
+    <li><strong>Audits:</strong> we will give you the information needed to show that we comply with this section and allow reasonable audits, with prior notice.</li>
+</ul>
+<p>If your restaurant is managed by a reseller, the reseller can also access this data (section 8).</p>

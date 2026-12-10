@@ -66,7 +66,9 @@ chat:
     greeting: "नमस्ते! मेनू से जुड़ा कुछ भी पूछें — सुझाव, सामग्री, एलर्जी, या कुछ भी और।"
     placeholder: "अपना सवाल लिखें…"
     send: "भेजें"
-    disclaimer: "AI द्वारा दिए गए उत्तर। गंभीर एलर्जी होने पर कृपया स्टाफ़ से पुष्टि करें।"
+    disclaimer: "जवाब एक बाहरी AI देता है: निजी जानकारी न लिखें। गंभीर एलर्जी हो तो स्टाफ़ से पुष्टि करें।"
+    # Link under the chat to the privacy policy's diners section (/privacidad#comensales).
+    privacy: "गोपनीयता"
     error_fallback: "क्षमा करें, अभी जवाब देने में समस्या हो रही है — कृपया स्टाफ़ से पूछें।"
     daily_limit: "आज मैं पहले ही बहुत से सवालों के जवाब दे चुका हूँ; हमारा स्टाफ़ खुशी से आपकी मदद करेगा।"
     # Fixed closing sentence our code adds when the customer has an allergy (SmartWaiterStaffNote).

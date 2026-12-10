@@ -25,7 +25,7 @@
 <p>Endet der bezahlte Zeitraum ohne Verlängerung, ist Ihre öffentliche Speisekarte nicht mehr sichtbar und die KI-Funktionen werden gesperrt, bis Sie erneut bezahlen. Schlägt die Verlängerung per Karte fehl, haben Sie 3 Tage Zeit, dies zu beheben, bevor gesperrt wird. Ihre Daten bleiben erhalten, und die Speisekarte ist wieder sichtbar, sobald das Abo reaktiviert wird.</p>
 
 <h2>8. Restaurants eines Wiederverkäufers</h2>
-<p>Wenn Ihr Restaurant über einen Wiederverkäufer registriert wurde, vereinbaren Sie Preis, Zahlung und Verlängerung mit diesem Wiederverkäufer, nicht mit uns. Wenn der Wiederverkäufer sein Abonnement nicht mehr bezahlt, kann die Speisekarte Ihres Restaurants nicht mehr angezeigt werden, bis er dies geklärt hat.</p>
+<p>Wenn Ihr Restaurant über einen Wiederverkäufer registriert wurde, vereinbaren Sie Preis, Zahlung und Verlängerung mit diesem Wiederverkäufer, nicht mit uns. Wenn der Wiederverkäufer sein Abonnement nicht mehr bezahlt, kann die Speisekarte Ihres Restaurants nicht mehr angezeigt werden, bis er dies geklärt hat. Der Wiederverkäufer hat vollen Zugriff auf Ihren Verwaltungsbereich.</p>
 
 <h2>9. Wiederverkäufer</h2>
 <p>Für Wiederverkäufer (Unternehmen, die die Speisekarten mehrerer Restaurants verwalten) gelten eigene Preise:</p>
@@ -34,6 +34,7 @@
     <li><strong>Jahrestarif:</strong> {{ reseller_yearly }} pro Jahr mit {{ reseller_included_restaurants }} inklusiven Restaurants und {{ reseller_extra_yearly }} pro Jahr für jedes weitere Restaurant.</li>
     <li>Inklusive MwSt. Die Abschnitte 5, 6 und 7 gelten ebenfalls.</li>
 </ul>
+<p>Als Wiederverkäufer dürfen Sie die Daten Ihrer Restaurants nur nutzen, um ihnen den Dienst zu erbringen, und müssen sie darüber informieren, dass Sie Zugriff auf ihren Verwaltungsbereich haben.</p>
 
 <h2>10. Inhalt Ihrer Speisekarte</h2>
 <p>Für den Inhalt Ihrer Speisekarte (Gerichte, Preise, Beschreibungen, Allergene, Fotos und Videos) sind Sie verantwortlich. Sie müssen die Rechte an den hochgeladenen Bildern und Texten besitzen und prüfen, dass die Allergenangaben stimmen.</p>
@@ -51,10 +52,25 @@
 <p>Soweit gesetzlich zulässig, haften wir nicht für mittelbare Schäden wie entgangene Umsätze, die aus der Nutzung des Dienstes oder seiner Unterbrechung entstehen.</p>
 
 <h2>15. Kontoschließung</h2>
-<p>Um Ihr Konto zu schließen und Ihre Daten zu löschen, schreiben Sie uns an die Kontakt-E-Mail. Mehr dazu in der <a href="{{ path('app_privacy') }}">Datenschutzerklärung</a>.</p>
+<p>Um Ihr Konto zu schließen und Ihre Daten zu löschen, schreiben Sie uns an die Kontakt-E-Mail; wird Ihr Restaurant von einem Wiederverkäufer verwaltet, können Sie dies bei ihm oder bei uns beantragen. Mehr dazu in der <a href="{{ path('app_privacy') }}">Datenschutzerklärung</a>.</p>
 
 <h2>16. Anwendbares Recht</h2>
 <p>Für diese Bedingungen gilt spanisches Recht.</p>
 
 <h2>17. Kontakt</h2>
 <p>Bei Fragen zu diesen Bedingungen schreiben Sie uns an {{ legal_email(locale) }}.</p>
+
+<h2>18. Auftragsverarbeitung</h2>
+<p>Wenn Ihre Gäste Ihre öffentliche Speisekarte nutzen, sind Sie (das Restaurant) für deren Daten verantwortlich, und {{ brand_name }} verarbeitet sie in Ihrem Auftrag als Auftragsverarbeiter (Art. 28 DSGVO). Dieser Abschnitt ist der Vertrag über die Auftragsverarbeitung:</p>
+<ul>
+    <li><strong>Gegenstand und Dauer:</strong> Ihre Speisekarte anzeigen, Ihnen Aufrufstatistiken liefern und Ihren Gästen mit dem virtuellen Kellner antworten, solange Ihr Konto besteht.</li>
+    <li><strong>Daten und betroffene Personen:</strong> von Ihren Gästen die Nachrichten an den virtuellen Kellner (sie können Allergien oder andere Gesundheitsdaten enthalten), die geöffneten Gerichte (ohne sie zu identifizieren) und vorübergehend ihre IP-Adresse; von Ihrem Team Name und E-Mail.</li>
+    <li><strong>Weisungen:</strong> Wir verarbeiten diese Daten nur, um den Dienst zu erbringen, und nach Ihren Weisungen, nämlich diesen Bedingungen und Ihren Einstellungen im Verwaltungsbereich.</li>
+    <li><strong>Vertraulichkeit und Sicherheit:</strong> Die Personen mit Zugriff auf die Daten sind zur Verschwiegenheit verpflichtet, und wir treffen angemessene Sicherheitsmaßnahmen (verschlüsselte Verbindungen, verschlüsselte Passwörter, beschränkte Zugriffe und Sicherungskopien).</li>
+    <li><strong>Unterauftragsverarbeiter:</strong> Sie gestatten uns, die in der <a href="{{ path('app_privacy') }}">Datenschutzerklärung</a> (Abschnitt 3) genannten Anbieter einzusetzen. Bevor wir einen hinzufügen oder ersetzen, informieren wir Sie, und Sie können widersprechen; kommt keine Einigung zustande, können Sie Ihr Konto schließen.</li>
+    <li><strong>Rechte der betroffenen Personen:</strong> Wenn ein Gast bei uns seine Rechte geltend macht, leiten wir die Anfrage an Sie weiter und helfen Ihnen bei der Antwort.</li>
+    <li><strong>Datenschutzverletzungen:</strong> Erleiden wir eine, die diese Daten betrifft, informieren wir Sie unverzüglich, mit den Angaben, die Sie für die Meldung brauchen.</li>
+    <li><strong>Ende des Dienstes:</strong> Wenn Sie Ihr Konto schließen, löschen wir die Daten (auch aus den Sicherungskopien, spätestens nach 30 Tagen), außer denen, die wir gesetzlich aufbewahren müssen. Vorher können Sie eine Kopie anfordern.</li>
+    <li><strong>Kontrollen:</strong> Wir stellen Ihnen die Informationen zur Verfügung, die nötig sind, um die Einhaltung dieses Abschnitts nachzuweisen, und ermöglichen angemessene Prüfungen nach vorheriger Ankündigung.</li>
+</ul>
+<p>Wird Ihr Restaurant von einem Wiederverkäufer verwaltet, kann auch dieser auf diese Daten zugreifen (Abschnitt 8).</p>

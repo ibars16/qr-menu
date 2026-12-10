@@ -18,6 +18,7 @@
     send: 'chat.send'|trans({}, 'menu_public', locale),
     close: 'common.close'|trans({}, 'menu_public', locale),
     disclaimer: 'chat.disclaimer'|trans({}, 'menu_public', locale),
+    privacy: 'chat.privacy'|trans({}, 'menu_public', locale),
     errorFallback: 'chat.error_fallback'|trans({}, 'menu_public', locale),
     dailyLimit: 'chat.daily_limit'|trans({}, 'menu_public', locale),
 } %}
@@ -145,6 +146,7 @@
        noir), same convention as the footer's muted text; --btt (the old
        color) measured 1.5–2.4:1 on every theme. */
     .sw-disclaimer { padding: 0 16px 12px; font-size: 10.5px; color: var(--ft-muted, var(--fg-2)); line-height: 1.4; flex-shrink: 0; overflow-wrap: anywhere; }
+    .sw-disclaimer a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; white-space: nowrap; }
 
     @media (max-width: 480px) {
         .sw-panel, [dir="rtl"] .sw-panel {
@@ -260,7 +262,11 @@
                 <i class="ti ti-send-2" aria-hidden="true"></i>
             </button>
         </form>
-        <div class="sw-disclaimer">{{ swStrings.disclaimer }}</div>
+        {# One small line, no dialog: what the chat sends to the AI, and a link
+           to the privacy policy's section for diners (in a new tab, so the
+           conversation stays open). The legal pages exist in the public
+           site's 6 languages; they open in the visitor's. #}
+        <div class="sw-disclaimer">{{ swStrings.disclaimer }} · <a href="{{ path('app_privacy') }}#comensales" target="_blank" rel="noopener">{{ swStrings.privacy }}</a></div>
     </div>
 </div>
 

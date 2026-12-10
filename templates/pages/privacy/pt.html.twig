@@ -22,19 +22,43 @@
     <li><strong>Brevo</strong> (envio de emails).</li>
     <li><strong>Alojamento web:</strong> {{ legal('hosting', locale) }}.</li>
 </ul>
-<p>Usamos as versões pagas dos serviços de IA, cujas condições não permitem usar os dados que lhes enviamos para treinar os seus modelos.</p>
+<p>Os fornecedores de inteligência artificial que utilizamos (Google Gemini e Groq) não podem usar os dados que lhes enviamos para treinar os seus modelos. Podem guardá-los durante um tempo limitado para resolver falhas ou detetar abusos.</p>
+<p><strong>Se o seu restaurante se registou através de um revendedor:</strong> o revendedor pode entrar no seu painel e ver e alterar tudo o que lá está: a ementa, as estatísticas e os nomes e emails da sua equipa. Se lhe cobrar com cartão, fá-lo com a sua própria conta Stripe, pelo que os seus dados de pagamento são tratados pelo revendedor de acordo com a política de privacidade dele. O revendedor está obrigado a usar os seus dados apenas para gerir a sua ementa.</p>
+<p>Para lhe prestar apoio, a equipa do {{ brand_name }} pode aceder ao seu painel.</p>
 
 <h2>4. Transferências para fora da União Europeia</h2>
 <p>A Google, a Groq e a Stripe podem tratar dados nos Estados Unidos ou noutros países fora da União Europeia. Estas transferências são feitas com as garantias exigidas pelo RGPD: o Quadro de Privacidade de Dados UE-EUA, quando o fornecedor a ele aderiu, ou as cláusulas contratuais-tipo da Comissão Europeia.</p>
 
-<h2>5. Cookies</h2>
+<h2 id="comensales">5. Se consultar a ementa de um restaurante</h2>
+<p>Se é cliente de um restaurante e consulta a sua ementa, o responsável pelos seus dados é o restaurante; o {{ brand_name }} trata-os por conta dele, como subcontratante. Eis o que utilizamos:</p>
+<ul>
+    <li><strong>Empregado de mesa virtual:</strong> se lhe escrever, a sua mensagem (incluindo as alergias que mencionar) é enviada a um fornecedor de inteligência artificial (Groq ou Google Gemini) para lhe responder; o fornecedor não a pode usar para treinar os seus modelos. Não guardamos o texto: o servidor esquece-o após 30 minutos sem atividade e o seu navegador, ao fechar o separador.</li>
+    <li><strong>Pratos que abre:</strong> para as estatísticas do restaurante, sem saber quem é.</li>
+    <li><strong>O seu endereço IP:</strong> apenas para travar abusos (limites de mensagens). É apagado no máximo em 14 dias.</li>
+    <li><strong>O seu idioma e a sua moeda:</strong> guardados no seu navegador (ver a <a href="{{ path('app_cookies') }}">Política de Cookies</a>).</li>
+</ul>
+<p>Não escreva no chat o seu nome nem os seus contactos. Para exercer os seus direitos, dirija-se ao restaurante ou escreva-nos para {{ legal_email(locale) }} e transmitiremos o pedido.</p>
+
+<h2>6. Cookies</h2>
 <p>Consulte a nossa <a href="{{ path('app_cookies') }}">Política de Cookies</a> para saber o que usamos e porquê.</p>
 
-<h2>6. Durante quanto tempo os conservamos</h2>
-<p>Conservamos os seus dados enquanto a sua conta existir. Se a quiser encerrar, escreva para o email de contacto e apagamo-la juntamente com os seus dados, exceto os que a lei nos obrigue a conservar durante mais tempo (por exemplo, as faturas).</p>
+<h2>7. Durante quanto tempo os conservamos</h2>
+<ul>
+    <li><strong>A sua conta e a sua ementa</strong> (com as fotografias e vídeos): enquanto a conta existir.</li>
+    <li><strong>Fotografias e PDF de uma ementa importada:</strong> 30 dias depois de terminar a importação; se ainda estiver à espera de revisão ou de terminar as fotografias com IA, até que isso aconteça.</li>
+    <li><strong>Rascunhos de fotografias criadas com IA:</strong> 2 dias.</li>
+    <li><strong>Visitas aos pratos e registo de utilização do empregado de mesa virtual</strong> (sem o texto das mensagens): 13 meses.</li>
+    <li><strong>Texto das conversas com o empregado de mesa virtual:</strong> 30 minutos sem atividade no servidor; no navegador do cliente, até fechar o separador.</li>
+    <li><strong>Ligação para alterar a palavra-passe:</strong> 1 hora.</li>
+    <li><strong>Sessão iniciada:</strong> até fechar o navegador, ou 7 dias se assinalar «Manter sessão iniciada».</li>
+    <li><strong>Endereço IP:</strong> nos contadores contra abusos, no máximo 1 dia; nos registos do servidor, 14 dias.</li>
+    <li><strong>Cópias de segurança:</strong> 30 dias. Um dado apagado pode continuar nelas até esse prazo.</li>
+    <li><strong>Faturas:</strong> o tempo que a lei exigir.</li>
+</ul>
+<p>Para encerrar a sua conta, escreva-nos para {{ legal_email(locale) }} e apagamo-la juntamente com os seus dados, exceto os que a lei nos obrigue a conservar durante mais tempo (por exemplo, as faturas). Se o seu restaurante for gerido por um revendedor, pode pedir o encerramento a ele ou a nós.</p>
 
-<h2>7. Os seus direitos</h2>
+<h2>8. Os seus direitos</h2>
 <p>Pode pedir o acesso, a retificação, o apagamento ou a portabilidade dos seus dados, e opor-se ao seu tratamento ou pedir a sua limitação, escrevendo para {{ legal_email(locale) }}. Se considerar que não tratámos bem os seus dados, pode apresentar reclamação à Agência Espanhola de Proteção de Dados (aepd.es).</p>
 
-<h2>8. Alterações a esta política</h2>
+<h2>9. Alterações a esta política</h2>
 <p>Podemos atualizar esta política se o serviço ou a legislação mudarem. Publicaremos as alterações nesta página, com a respetiva data.</p>

@@ -25,7 +25,7 @@
 <p>Se o período pago terminar sem renovação, a sua ementa pública deixa de estar visível e as funções de IA ficam bloqueadas até voltar a pagar. Se a renovação com cartão falhar, tem uma margem de 3 dias para resolver a situação antes do bloqueio. Os seus dados são conservados e a ementa volta a estar visível assim que a subscrição for reativada.</p>
 
 <h2>8. Restaurantes de um revendedor</h2>
-<p>Se o seu restaurante se registou através de um revendedor, o preço, o pagamento e a renovação são acordados com esse revendedor, e não connosco. Se o revendedor deixar de pagar a sua subscrição, a ementa do seu restaurante pode deixar de estar visível até que o revendedor resolva a situação.</p>
+<p>Se o seu restaurante se registou através de um revendedor, o preço, o pagamento e a renovação são acordados com esse revendedor, e não connosco. Se o revendedor deixar de pagar a sua subscrição, a ementa do seu restaurante pode deixar de estar visível até que o revendedor resolva a situação. O revendedor tem acesso total ao seu painel.</p>
 
 <h2>9. Revendedores</h2>
 <p>Os revendedores (empresas que gerem a ementa de vários restaurantes) têm condições próprias:</p>
@@ -34,6 +34,7 @@
     <li><strong>Plano anual:</strong> {{ reseller_yearly }} por ano, com {{ reseller_included_restaurants }} restaurantes incluídos, e {{ reseller_extra_yearly }} por ano por cada restaurante adicional.</li>
     <li>IVA incluído. Aplicam-se também os pontos 5, 6 e 7.</li>
 </ul>
+<p>Enquanto revendedor, só pode usar os dados dos seus restaurantes para lhes prestar o serviço e deve informá-los de que tem acesso ao painel deles.</p>
 
 <h2>10. Conteúdo da sua ementa</h2>
 <p>O conteúdo da sua ementa (pratos, preços, descrições, alergénios, fotografias e vídeos) é da sua responsabilidade. Deve ter os direitos sobre as imagens e textos que carrega e confirmar que a informação sobre alergénios está correta.</p>
@@ -51,10 +52,25 @@
 <p>Na medida em que a lei o permita, não respondemos por danos indiretos, como a perda de vendas, resultantes da utilização do serviço ou da sua interrupção.</p>
 
 <h2>15. Encerramento da conta</h2>
-<p>Para encerrar a sua conta e apagar os seus dados, escreva para o email de contacto. Explicamos tudo na <a href="{{ path('app_privacy') }}">Política de Privacidade</a>.</p>
+<p>Para encerrar a sua conta e apagar os seus dados, escreva para o email de contacto; se o seu restaurante for gerido por um revendedor, pode pedi-lo a ele ou a nós. Explicamos tudo na <a href="{{ path('app_privacy') }}">Política de Privacidade</a>.</p>
 
 <h2>16. Legislação aplicável</h2>
 <p>Estes termos regem-se pela legislação espanhola.</p>
 
 <h2>17. Contacto</h2>
 <p>Para qualquer dúvida sobre estes termos, escreva-nos para {{ legal_email(locale) }}.</p>
+
+<h2>18. Subcontratação do tratamento</h2>
+<p>Quando os seus clientes utilizam a sua ementa pública, o restaurante é o responsável pelos dados deles e o {{ brand_name }} trata-os por sua conta, como subcontratante (artigo 28.º do RGPD). Este ponto é o contrato de subcontratação:</p>
+<ul>
+    <li><strong>Objeto e duração:</strong> mostrar a sua ementa, fornecer-lhe estatísticas de visitas e responder aos seus clientes com o empregado de mesa virtual, enquanto a sua conta existir.</li>
+    <li><strong>Dados e titulares:</strong> dos seus clientes, as mensagens que escrevem ao empregado de mesa virtual (que podem incluir alergias ou outros dados de saúde), os pratos que abrem (sem os identificar) e, temporariamente, o seu endereço IP; da sua equipa, o nome e o email.</li>
+    <li><strong>Instruções:</strong> só tratamos estes dados para prestar o serviço e de acordo com as suas instruções, que são estes termos e o que configurar no painel.</li>
+    <li><strong>Confidencialidade e segurança:</strong> as pessoas que acedem aos dados estão obrigadas a sigilo e aplicamos medidas de segurança adequadas (ligações cifradas, palavras-passe cifradas, acessos restritos e cópias de segurança).</li>
+    <li><strong>Subcontratantes ulteriores:</strong> autoriza-nos a recorrer aos fornecedores indicados na <a href="{{ path('app_privacy') }}">Política de Privacidade</a> (ponto 3). Avisaremos antes de acrescentar ou substituir algum e poderá opor-se; se não chegarmos a acordo, poderá encerrar a sua conta.</li>
+    <li><strong>Direitos dos titulares:</strong> se um cliente nos pedir para exercer os seus direitos, transmitiremos o pedido ao restaurante e ajudaremos a responder.</li>
+    <li><strong>Violações de dados:</strong> se sofrermos alguma que afete estes dados, avisaremos sem demora injustificada, com a informação necessária para a notificar.</li>
+    <li><strong>Fim do serviço:</strong> ao encerrar a sua conta, apagamos os dados (também das cópias de segurança, no prazo máximo de 30 dias), exceto os que a lei nos obrigue a conservar. Antes disso, pode pedir-nos uma cópia.</li>
+    <li><strong>Auditorias:</strong> facultaremos a informação necessária para demonstrar o cumprimento deste ponto e permitiremos auditorias razoáveis, com aviso prévio.</li>
+</ul>
+<p>Se o seu restaurante for gerido por um revendedor, este também pode aceder a estes dados (ponto 8).</p>

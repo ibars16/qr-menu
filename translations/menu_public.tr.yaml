@@ -66,7 +66,9 @@ chat:
     greeting: "Merhaba! Menüyle ilgili her şeyi sorabilirsiniz — öneriler, malzemeler, alerjiler ya da başka bir şey."
     placeholder: "Sorunuzu yazın…"
     send: "Gönder"
-    disclaimer: "Yanıtlar yapay zeka tarafından oluşturulmuştur. Ciddi bir alerjiniz varsa lütfen personelle teyit edin."
+    disclaimer: "Yanıtlar harici bir yapay zekadan: kişisel bilgi yazmayın. Ciddi alerjide personele danışın."
+    # Link under the chat to the privacy policy's diners section (/privacidad#comensales).
+    privacy: "Gizlilik"
     error_fallback: "Üzgünüm, şu anda yanıt vermekte sorun yaşıyorum — lütfen personelimize sorun."
     daily_limit: "Bugün zaten birçok soruyu yanıtladım; personelimiz size memnuniyetle yardımcı olur."
     # Fixed closing sentence our code adds when the customer has an allergy (SmartWaiterStaffNote).

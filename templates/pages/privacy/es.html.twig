@@ -22,19 +22,43 @@
     <li><strong>Brevo</strong> (envío de emails).</li>
     <li><strong>Alojamiento web:</strong> {{ legal('hosting', locale) }}.</li>
 </ul>
-<p>Usamos las versiones de pago de los servicios de IA, cuyas condiciones no permiten usar los datos que les enviamos para entrenar sus modelos.</p>
+<p>Los proveedores de inteligencia artificial que usamos (Google Gemini y Groq) no pueden usar los datos que les enviamos para entrenar sus modelos. Pueden guardarlos durante un tiempo limitado para resolver fallos o detectar abusos.</p>
+<p><strong>Si tu restaurante se dio de alta a través de un revendedor:</strong> el revendedor puede entrar en tu panel y ver y cambiar lo mismo que tú: la carta, las estadísticas y los nombres y emails de tu equipo. Si te cobra con tarjeta, lo hace con su propia cuenta de Stripe, así que tus datos de pago los trata el revendedor según su propia política de privacidad. El revendedor está obligado a usar tus datos solo para gestionar tu carta.</p>
+<p>Para darte soporte, el personal de {{ brand_name }} puede acceder a tu panel.</p>
 
 <h2>4. Transferencias fuera de la Unión Europea</h2>
 <p>Google, Groq y Stripe pueden tratar datos en Estados Unidos u otros países fuera de la Unión Europea. Estas transferencias se hacen con las garantías que exige el RGPD: el Marco de Privacidad de Datos UE-EE. UU. cuando el proveedor está adherido, o las cláusulas contractuales tipo de la Comisión Europea.</p>
 
-<h2>5. Cookies</h2>
+<h2 id="comensales">5. Si consultas la carta de un restaurante</h2>
+<p>Si eres cliente de un restaurante y consultas su carta, el responsable de tus datos es el restaurante; {{ brand_name }} los trata por su cuenta, como encargado del tratamiento. Esto es lo que usamos:</p>
+<ul>
+    <li><strong>Camarero virtual:</strong> si le escribes, tu mensaje (incluidas las alergias que menciones) se envía a un proveedor de inteligencia artificial (Groq o Google Gemini) para responderte; el proveedor no puede usarlo para entrenar sus modelos. No guardamos el texto: el servidor lo olvida a los 30 minutos sin actividad, y tu navegador, al cerrar la pestaña.</li>
+    <li><strong>Platos que abres:</strong> para las estadísticas del restaurante, sin saber quién eres.</li>
+    <li><strong>Tu dirección IP:</strong> solo para frenar abusos (límites de mensajes). Se borra como máximo en 14 días.</li>
+    <li><strong>Tu idioma y tu moneda:</strong> se guardan en tu navegador (ver la <a href="{{ path('app_cookies') }}">Política de Cookies</a>).</li>
+</ul>
+<p>No escribas en el chat tu nombre ni tus datos de contacto. Para ejercer tus derechos, dirígete al restaurante o escríbenos a {{ legal_email(locale) }} y se lo trasladaremos.</p>
+
+<h2>6. Cookies</h2>
 <p>Consulta nuestra <a href="{{ path('app_cookies') }}">Política de Cookies</a> para saber qué usamos y por qué.</p>
 
-<h2>6. Cuánto tiempo los conservamos</h2>
-<p>Conservamos tus datos mientras tu cuenta exista. Si quieres darla de baja, escríbenos al email de contacto y la borramos junto con sus datos, salvo los que la ley nos obligue a conservar durante más tiempo (por ejemplo, las facturas).</p>
+<h2>7. Cuánto tiempo los conservamos</h2>
+<ul>
+    <li><strong>Tu cuenta y tu carta</strong> (con sus fotos y vídeos): mientras la cuenta exista.</li>
+    <li><strong>Fotos y PDF de una carta importada:</strong> 30 días después de terminar la importación; si está pendiente de revisar o de terminar sus fotos con IA, hasta que acabe.</li>
+    <li><strong>Borradores de fotos creadas con IA:</strong> 2 días.</li>
+    <li><strong>Visitas a los platos y registro de uso del camarero virtual</strong> (sin el texto de los mensajes): 13 meses.</li>
+    <li><strong>Texto de las conversaciones con el camarero virtual:</strong> 30 minutos sin actividad en el servidor; en el navegador del cliente, hasta que cierra la pestaña.</li>
+    <li><strong>Enlace para cambiar la contraseña:</strong> 1 hora.</li>
+    <li><strong>Sesión iniciada:</strong> hasta cerrar el navegador, o 7 días si marcas «Mantener sesión iniciada».</li>
+    <li><strong>Dirección IP:</strong> en los contadores contra abusos, como máximo 1 día; en los registros del servidor, 14 días.</li>
+    <li><strong>Copias de seguridad:</strong> 30 días. Un dato borrado puede seguir en ellas hasta ese plazo.</li>
+    <li><strong>Facturas:</strong> el tiempo que exige la ley.</li>
+</ul>
+<p>Para dar de baja tu cuenta, escríbenos a {{ legal_email(locale) }} y la borraremos junto con sus datos, salvo los que la ley nos obligue a conservar más tiempo (por ejemplo, las facturas). Si tu restaurante lo gestiona un revendedor, puedes pedir la baja a él o a nosotros.</p>
 
-<h2>7. Tus derechos</h2>
+<h2>8. Tus derechos</h2>
 <p>Puedes pedir el acceso, la rectificación, la supresión o la portabilidad de tus datos, y oponerte a su tratamiento o pedir que se limite, escribiendo a {{ legal_email(locale) }}. Si crees que no hemos tratado bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>
 
-<h2>8. Cambios en esta política</h2>
+<h2>9. Cambios en esta política</h2>
 <p>Podemos actualizar esta política si cambia el servicio o la normativa. Publicaremos los cambios en esta página, con su fecha.</p>

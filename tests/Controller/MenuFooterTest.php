@@ -157,6 +157,25 @@ final class MenuFooterTest extends WebTestCase
         self::assertSame('© ' . date('Y') . ' Casa Footer', self::text($footer->filter('.ft-copy')));
     }
 
+    /** The one line under the chat box: what goes to the AI, and a link to the privacy policy's diners section — translated, never a raw key. */
+    public function testTheChatLineLinksToThePrivacyPolicyForDiners(): void
+    {
+        $restaurant = $this->makeRestaurant('ocean', fn (Restaurant $r) => null);
+
+        foreach (['es', 'ja'] as $lang) {
+            $crawler = $this->client->request('GET', '/r/' . $restaurant->getSlug() . '?lang=' . $lang . '&currency=EUR');
+            self::assertResponseIsSuccessful();
+            $line = $crawler->filter('.sw-disclaimer');
+            self::assertCount(1, $line, $lang);
+            self::assertSame('/privacidad#comensales', $line->filter('a')->attr('href'), $lang);
+            self::assertSame('_blank', $line->filter('a')->attr('target'), $lang);
+            $translator = static::getContainer()->get('translator');
+            self::assertStringContainsString($translator->trans('chat.disclaimer', [], 'menu_public', $lang), $line->text(), $lang);
+            self::assertSame($translator->trans('chat.privacy', [], 'menu_public', $lang), $line->filter('a')->text(), $lang);
+            self::assertStringNotContainsString('chat.', $line->text(), $lang);
+        }
+    }
+
     public function testLabelsAndDaysAreTranslated(): void
     {
         $restaurant = $this->makeRestaurant('ocean', function (Restaurant $r) {

@@ -66,7 +66,9 @@ chat:
     greeting: "Hi! Ask me anything about the menu — recommendations, ingredients, allergies, or anything else."
     placeholder: "Type your question…"
     send: "Send"
-    disclaimer: "AI-generated answers. Please confirm with staff if you have a severe allergy."
+    disclaimer: "Answered by an external AI: don't share personal details. Severe allergy? Confirm with staff."
+    # Link under the chat to the privacy policy's diners section (/privacidad#comensales).
+    privacy: "Privacy"
     error_fallback: "Sorry, I'm having trouble answering right now — please ask a member of staff."
     daily_limit: "I've already answered a lot of questions today; our staff will be happy to help you."
     # Fixed closing sentence our code adds when the customer has an allergy (SmartWaiterStaffNote).

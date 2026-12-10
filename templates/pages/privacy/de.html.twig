@@ -22,19 +22,43 @@
     <li><strong>Brevo</strong> (E-Mail-Versand).</li>
     <li><strong>Webhosting:</strong> {{ legal('hosting', locale) }}.</li>
 </ul>
-<p>Wir nutzen die kostenpflichtigen Versionen der KI-Dienste, deren Bedingungen es nicht erlauben, die an sie gesendeten Daten zum Training ihrer Modelle zu verwenden.</p>
+<p>Die von uns genutzten Anbieter künstlicher Intelligenz (Google Gemini und Groq) dürfen die Daten, die wir ihnen senden, nicht zum Training ihrer Modelle verwenden. Sie dürfen sie für begrenzte Zeit speichern, um Fehler zu beheben oder Missbrauch zu erkennen.</p>
+<p><strong>Wenn Ihr Restaurant über einen Wiederverkäufer registriert wurde:</strong> Der Wiederverkäufer kann Ihren Verwaltungsbereich aufrufen und dasselbe sehen und ändern wie Sie: die Speisekarte, die Statistiken sowie Namen und E-Mail-Adressen Ihres Teams. Wenn er Ihnen per Karte abbucht, tut er das über sein eigenes Stripe-Konto; Ihre Zahlungsdaten verarbeitet dann der Wiederverkäufer nach seiner eigenen Datenschutzerklärung. Der Wiederverkäufer ist verpflichtet, Ihre Daten nur zur Verwaltung Ihrer Speisekarte zu verwenden.</p>
+<p>Um Sie zu unterstützen, kann das Team von {{ brand_name }} auf Ihren Verwaltungsbereich zugreifen.</p>
 
 <h2>4. Übermittlungen außerhalb der Europäischen Union</h2>
 <p>Google, Groq und Stripe können Daten in den USA oder anderen Ländern außerhalb der Europäischen Union verarbeiten. Diese Übermittlungen erfolgen mit den von der DSGVO verlangten Garantien: dem EU-US-Datenschutzrahmen, wenn der Anbieter ihm beigetreten ist, oder den Standardvertragsklauseln der Europäischen Kommission.</p>
 
-<h2>5. Cookies</h2>
+<h2 id="comensales">5. Wenn Sie die Speisekarte eines Restaurants aufrufen</h2>
+<p>Wenn Sie Gast eines Restaurants sind und seine Speisekarte aufrufen, ist das Restaurant für Ihre Daten verantwortlich; {{ brand_name }} verarbeitet sie in seinem Auftrag, als Auftragsverarbeiter. Das verwenden wir:</p>
+<ul>
+    <li><strong>Virtueller Kellner:</strong> Wenn Sie ihm schreiben, wird Ihre Nachricht (einschließlich der Allergien, die Sie nennen) an einen Anbieter künstlicher Intelligenz (Groq oder Google Gemini) gesendet, um Ihnen zu antworten; dieser darf sie nicht zum Training seiner Modelle verwenden. Wir speichern den Text nicht: Der Server vergisst ihn nach 30 Minuten ohne Aktivität, Ihr Browser beim Schließen des Tabs.</li>
+    <li><strong>Gerichte, die Sie öffnen:</strong> für die Statistiken des Restaurants, ohne zu wissen, wer Sie sind.</li>
+    <li><strong>Ihre IP-Adresse:</strong> nur, um Missbrauch zu bremsen (Nachrichtengrenzen). Sie wird spätestens nach 14 Tagen gelöscht.</li>
+    <li><strong>Ihre Sprache und Währung:</strong> in Ihrem Browser gespeichert (siehe <a href="{{ path('app_cookies') }}">Cookie-Richtlinie</a>).</li>
+</ul>
+<p>Schreiben Sie bitte weder Ihren Namen noch Ihre Kontaktdaten in den Chat. Um Ihre Rechte auszuüben, wenden Sie sich an das Restaurant oder schreiben Sie uns an {{ legal_email(locale) }}; wir leiten Ihre Anfrage weiter.</p>
+
+<h2>6. Cookies</h2>
 <p>In unserer <a href="{{ path('app_cookies') }}">Cookie-Richtlinie</a> erfahren Sie, was wir verwenden und warum.</p>
 
-<h2>6. Speicherdauer</h2>
-<p>Wir speichern Ihre Daten, solange Ihr Konto besteht. Wenn Sie es schließen möchten, schreiben Sie uns an die Kontakt-E-Mail, und wir löschen es mitsamt seinen Daten, außer denen, die wir gesetzlich länger aufbewahren müssen (zum Beispiel Rechnungen).</p>
+<h2>7. Speicherdauer</h2>
+<ul>
+    <li><strong>Ihr Konto und Ihre Speisekarte</strong> (mit Fotos und Videos): solange das Konto besteht.</li>
+    <li><strong>Fotos und PDFs einer importierten Speisekarte:</strong> 30 Tage nach Abschluss des Imports; wartet er noch auf Ihre Prüfung oder auf die Fertigstellung seiner KI-Fotos, bis das erledigt ist.</li>
+    <li><strong>Entwürfe von mit KI erstellten Fotos:</strong> 2 Tage.</li>
+    <li><strong>Aufrufe der Gerichte und Nutzungsprotokoll des virtuellen Kellners</strong> (ohne den Text der Nachrichten): 13 Monate.</li>
+    <li><strong>Text der Gespräche mit dem virtuellen Kellner:</strong> 30 Minuten ohne Aktivität auf dem Server; im Browser des Gastes, bis er den Tab schließt.</li>
+    <li><strong>Link zum Ändern des Passworts:</strong> 1 Stunde.</li>
+    <li><strong>Angemeldete Sitzung:</strong> bis Sie den Browser schließen, oder 7 Tage, wenn Sie „Angemeldet bleiben“ ankreuzen.</li>
+    <li><strong>IP-Adresse:</strong> in den Zählern gegen Missbrauch höchstens 1 Tag; in den Server-Protokollen 14 Tage.</li>
+    <li><strong>Sicherungskopien:</strong> 30 Tage. Gelöschte Daten können bis dahin noch darin enthalten sein.</li>
+    <li><strong>Rechnungen:</strong> so lange, wie es das Gesetz verlangt.</li>
+</ul>
+<p>Um Ihr Konto zu schließen, schreiben Sie uns an {{ legal_email(locale) }}; wir löschen es mitsamt seinen Daten, außer denen, die wir gesetzlich länger aufbewahren müssen (zum Beispiel Rechnungen). Wird Ihr Restaurant von einem Wiederverkäufer verwaltet, können Sie die Schließung bei ihm oder bei uns beantragen.</p>
 
-<h2>7. Ihre Rechte</h2>
+<h2>8. Ihre Rechte</h2>
 <p>Sie können Auskunft, Berichtigung, Löschung oder Übertragbarkeit Ihrer Daten verlangen sowie der Verarbeitung widersprechen oder ihre Einschränkung verlangen, indem Sie an {{ legal_email(locale) }} schreiben. Wenn Sie meinen, dass wir Ihre Daten nicht korrekt behandelt haben, können Sie sich bei der spanischen Datenschutzbehörde beschweren (aepd.es).</p>
 
-<h2>8. Änderungen dieser Erklärung</h2>
+<h2>9. Änderungen dieser Erklärung</h2>
 <p>Wir können diese Erklärung aktualisieren, wenn sich der Dienst oder die Vorschriften ändern. Änderungen veröffentlichen wir auf dieser Seite, mit Datum.</p>

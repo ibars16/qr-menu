@@ -22,19 +22,43 @@
     <li><strong>Brevo</strong> (invio di email).</li>
     <li><strong>Hosting web:</strong> {{ legal('hosting', locale) }}.</li>
 </ul>
-<p>Usiamo le versioni a pagamento dei servizi di IA, le cui condizioni non consentono di usare i dati che inviamo loro per addestrare i propri modelli.</p>
+<p>I fornitori di intelligenza artificiale che usiamo (Google Gemini e Groq) non possono usare i dati che inviamo loro per addestrare i propri modelli. Possono conservarli per un tempo limitato per risolvere malfunzionamenti o individuare abusi.</p>
+<p><strong>Se il tuo ristorante si è registrato tramite un rivenditore:</strong> il rivenditore può entrare nel tuo pannello e vedere e modificare le stesse cose che vedi tu: il menu, le statistiche e i nomi e le email del tuo team. Se ti addebita il pagamento con carta, lo fa con il proprio account Stripe, quindi i tuoi dati di pagamento sono trattati dal rivenditore secondo la propria informativa sulla privacy. Il rivenditore è tenuto a usare i tuoi dati solo per gestire il tuo menu.</p>
+<p>Per darti assistenza, il personale di {{ brand_name }} può accedere al tuo pannello.</p>
 
 <h2>4. Trasferimenti fuori dall'Unione europea</h2>
 <p>Google, Groq e Stripe possono trattare dati negli Stati Uniti o in altri paesi fuori dall'Unione europea. Questi trasferimenti avvengono con le garanzie richieste dal GDPR: il Data Privacy Framework UE-USA quando il fornitore vi aderisce, oppure le clausole contrattuali tipo della Commissione europea.</p>
 
-<h2>5. Cookie</h2>
+<h2 id="comensales">5. Se consulti il menu di un ristorante</h2>
+<p>Se sei cliente di un ristorante e consulti il suo menu, il titolare dei tuoi dati è il ristorante; {{ brand_name }} li tratta per suo conto, come responsabile del trattamento. Ecco cosa usiamo:</p>
+<ul>
+    <li><strong>Cameriere virtuale:</strong> se gli scrivi, il tuo messaggio (comprese le allergie che indichi) viene inviato a un fornitore di intelligenza artificiale (Groq o Google Gemini) per risponderti; il fornitore non può usarlo per addestrare i propri modelli. Non conserviamo il testo: il server lo dimentica dopo 30 minuti di inattività, il tuo browser quando chiudi la scheda.</li>
+    <li><strong>Piatti che apri:</strong> per le statistiche del ristorante, senza sapere chi sei.</li>
+    <li><strong>Il tuo indirizzo IP:</strong> solo per frenare gli abusi (limiti di messaggi). Viene cancellato entro 14 giorni al massimo.</li>
+    <li><strong>La tua lingua e la tua valuta:</strong> salvate nel tuo browser (vedi la <a href="{{ path('app_cookies') }}">Cookie Policy</a>).</li>
+</ul>
+<p>Non scrivere nella chat il tuo nome né i tuoi recapiti. Per esercitare i tuoi diritti, rivolgiti al ristorante oppure scrivici a {{ legal_email(locale) }} e gli inoltreremo la richiesta.</p>
+
+<h2>6. Cookie</h2>
 <p>Consulta la nostra <a href="{{ path('app_cookies') }}">Cookie Policy</a> per sapere cosa usiamo e perché.</p>
 
-<h2>6. Per quanto tempo li conserviamo</h2>
-<p>Conserviamo i tuoi dati finché esiste il tuo account. Se vuoi chiuderlo, scrivi all'email di contatto e lo cancelleremo insieme ai suoi dati, salvo quelli che la legge ci obbliga a conservare più a lungo (ad esempio, le fatture).</p>
+<h2>7. Per quanto tempo li conserviamo</h2>
+<ul>
+    <li><strong>Il tuo account e il tuo menu</strong> (con foto e video): finché esiste l'account.</li>
+    <li><strong>Foto e PDF di un menu importato:</strong> 30 giorni dopo la fine dell'importazione; se è ancora in attesa di revisione o del completamento delle foto con IA, finché non è concluso.</li>
+    <li><strong>Bozze di foto create con l'IA:</strong> 2 giorni.</li>
+    <li><strong>Visite ai piatti e registro d'uso del cameriere virtuale</strong> (senza il testo dei messaggi): 13 mesi.</li>
+    <li><strong>Testo delle conversazioni con il cameriere virtuale:</strong> 30 minuti di inattività sul server; nel browser del cliente, finché non chiude la scheda.</li>
+    <li><strong>Link per cambiare la password:</strong> 1 ora.</li>
+    <li><strong>Sessione aperta:</strong> fino alla chiusura del browser, oppure 7 giorni se spunti «Mantieni l'accesso».</li>
+    <li><strong>Indirizzo IP:</strong> nei contatori anti-abuso, al massimo 1 giorno; nei log del server, 14 giorni.</li>
+    <li><strong>Copie di backup:</strong> 30 giorni. Un dato cancellato può restare nelle copie fino a quella scadenza.</li>
+    <li><strong>Fatture:</strong> per il tempo richiesto dalla legge.</li>
+</ul>
+<p>Per chiudere il tuo account, scrivici a {{ legal_email(locale) }} e lo cancelleremo insieme ai suoi dati, salvo quelli che la legge ci obbliga a conservare più a lungo (ad esempio, le fatture). Se il tuo ristorante è gestito da un rivenditore, puoi chiedere la chiusura a lui o a noi.</p>
 
-<h2>7. I tuoi diritti</h2>
+<h2>8. I tuoi diritti</h2>
 <p>Puoi chiedere l'accesso, la rettifica, la cancellazione o la portabilità dei tuoi dati, e opporti al loro trattamento o chiederne la limitazione, scrivendo a {{ legal_email(locale) }}. Se ritieni che non abbiamo trattato correttamente i tuoi dati, puoi presentare reclamo all'Agenzia spagnola per la protezione dei dati (aepd.es).</p>
 
-<h2>8. Modifiche a questa informativa</h2>
+<h2>9. Modifiche a questa informativa</h2>
 <p>Possiamo aggiornare questa informativa se cambiano il servizio o la normativa. Pubblicheremo le modifiche in questa pagina, con la loro data.</p>

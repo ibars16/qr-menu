@@ -66,7 +66,9 @@ chat:
     greeting: "Hallo! Vraag me alles over de kaart — aanbevelingen, ingrediënten, allergieën of iets anders."
     placeholder: "Typ je vraag…"
     send: "Verzenden"
-    disclaimer: "Door AI gegenereerde antwoorden. Controleer bij een ernstige allergie altijd bij het personeel."
+    disclaimer: "Antwoorden van een externe AI: deel geen persoonsgegevens. Ernstige allergie? Vraag het personeel."
+    # Link under the chat to the privacy policy's diners section (/privacidad#comensales).
+    privacy: "Privacy"
     error_fallback: "Sorry, ik kan nu even niet antwoorden — vraag het gerust aan ons personeel."
     daily_limit: "Ik heb vandaag al veel vragen beantwoord; ons personeel helpt je graag verder."
     # Fixed closing sentence our code adds when the customer has an allergy (SmartWaiterStaffNote).

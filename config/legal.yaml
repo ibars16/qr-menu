@@ -23,7 +23,7 @@ owner:
 # version, saved on each new account (User::$termsVersion) when it ticks
 # "Acepto los términos…".
 updated:
-    legal: '2026-11-23'
-    terms: '2026-11-23'
-    privacy: '2026-11-23'
+    legal: '2026-12-10'
+    terms: '2026-12-10'
+    privacy: '2026-12-10'
     cookies: '2026-11-23'

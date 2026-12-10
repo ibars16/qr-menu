@@ -22,19 +22,43 @@
     <li><strong>Brevo</strong> (envoi d'e-mails).</li>
     <li><strong>Hébergement web :</strong> {{ legal('hosting', locale) }}.</li>
 </ul>
-<p>Nous utilisons les versions payantes des services d'IA, dont les conditions n'autorisent pas l'utilisation des données que nous leur envoyons pour entraîner leurs modèles.</p>
+<p>Les fournisseurs d'intelligence artificielle que nous utilisons (Google Gemini et Groq) ne peuvent pas utiliser les données que nous leur envoyons pour entraîner leurs modèles. Ils peuvent les conserver pendant une durée limitée pour résoudre des pannes ou détecter des abus.</p>
+<p><strong>Si votre restaurant s'est inscrit par l'intermédiaire d'un revendeur :</strong> le revendeur peut accéder à votre panneau et voir et modifier les mêmes éléments que vous : la carte, les statistiques ainsi que les noms et e-mails de votre équipe. S'il vous fait payer par carte, il le fait avec son propre compte Stripe : vos données de paiement sont donc traitées par le revendeur selon sa propre politique de confidentialité. Le revendeur est tenu de n'utiliser vos données que pour gérer votre carte.</p>
+<p>Pour vous assister, le personnel d'{{ brand_name }} peut accéder à votre panneau.</p>
 
 <h2>4. Transferts hors de l'Union européenne</h2>
 <p>Google, Groq et Stripe peuvent traiter des données aux États-Unis ou dans d'autres pays hors de l'Union européenne. Ces transferts sont encadrés par les garanties exigées par le RGPD : le cadre de protection des données UE-États-Unis lorsque le prestataire y adhère, ou les clauses contractuelles types de la Commission européenne.</p>
 
-<h2>5. Cookies</h2>
+<h2 id="comensales">5. Si vous consultez la carte d'un restaurant</h2>
+<p>Si vous êtes client d'un restaurant et consultez sa carte, le responsable de vos données est le restaurant ; {{ brand_name }} les traite pour son compte, en tant que sous-traitant. Voici ce que nous utilisons :</p>
+<ul>
+    <li><strong>Serveur virtuel :</strong> si vous lui écrivez, votre message (y compris les allergies que vous mentionnez) est envoyé à un fournisseur d'intelligence artificielle (Groq ou Google Gemini) pour vous répondre ; ce fournisseur ne peut pas l'utiliser pour entraîner ses modèles. Nous ne conservons pas le texte : le serveur l'oublie après 30 minutes d'inactivité, et votre navigateur à la fermeture de l'onglet.</li>
+    <li><strong>Plats que vous ouvrez :</strong> pour les statistiques du restaurant, sans savoir qui vous êtes.</li>
+    <li><strong>Votre adresse IP :</strong> uniquement pour freiner les abus (limites de messages). Elle est effacée en 14 jours au maximum.</li>
+    <li><strong>Votre langue et votre devise :</strong> enregistrées dans votre navigateur (voir la <a href="{{ path('app_cookies') }}">Politique de cookies</a>).</li>
+</ul>
+<p>N'écrivez pas votre nom ni vos coordonnées dans le chat. Pour exercer vos droits, adressez-vous au restaurant ou écrivez-nous à {{ legal_email(locale) }} et nous lui transmettrons votre demande.</p>
+
+<h2>6. Cookies</h2>
 <p>Consultez notre <a href="{{ path('app_cookies') }}">Politique de cookies</a> pour savoir ce que nous utilisons et pourquoi.</p>
 
-<h2>6. Durée de conservation</h2>
-<p>Nous conservons vos données tant que votre compte existe. Si vous souhaitez le clôturer, écrivez à l'e-mail de contact et nous le supprimerons avec ses données, sauf celles que la loi nous oblige à conserver plus longtemps (par exemple, les factures).</p>
+<h2>7. Durée de conservation</h2>
+<ul>
+    <li><strong>Votre compte et votre carte</strong> (avec ses photos et vidéos) : tant que le compte existe.</li>
+    <li><strong>Photos et PDF d'une carte importée :</strong> 30 jours après la fin de l'import ; s'il attend encore d'être vérifié ou que ses photos IA soient terminées, jusqu'à ce que ce soit fait.</li>
+    <li><strong>Brouillons de photos créées avec l'IA :</strong> 2 jours.</li>
+    <li><strong>Visites des plats et journal d'utilisation du serveur virtuel</strong> (sans le texte des messages) : 13 mois.</li>
+    <li><strong>Texte des conversations avec le serveur virtuel :</strong> 30 minutes d'inactivité sur le serveur ; dans le navigateur du client, jusqu'à la fermeture de l'onglet.</li>
+    <li><strong>Lien de changement de mot de passe :</strong> 1 heure.</li>
+    <li><strong>Session ouverte :</strong> jusqu'à la fermeture du navigateur, ou 7 jours si vous cochez « Rester connecté ».</li>
+    <li><strong>Adresse IP :</strong> dans les compteurs anti-abus, 1 jour au maximum ; dans les journaux du serveur, 14 jours.</li>
+    <li><strong>Sauvegardes :</strong> 30 jours. Une donnée supprimée peut y rester jusqu'à ce délai.</li>
+    <li><strong>Factures :</strong> la durée exigée par la loi.</li>
+</ul>
+<p>Pour clôturer votre compte, écrivez-nous à {{ legal_email(locale) }} et nous le supprimerons avec ses données, sauf celles que la loi nous oblige à conserver plus longtemps (par exemple, les factures). Si votre restaurant est géré par un revendeur, vous pouvez demander la clôture à celui-ci ou à nous.</p>
 
-<h2>7. Vos droits</h2>
+<h2>8. Vos droits</h2>
 <p>Vous pouvez demander l'accès à vos données, leur rectification, leur effacement ou leur portabilité, et vous opposer à leur traitement ou en demander la limitation, en écrivant à {{ legal_email(locale) }}. Si vous estimez que nous n'avons pas traité vos données correctement, vous pouvez introduire une réclamation auprès de l'Agence espagnole de protection des données (aepd.es).</p>
 
-<h2>8. Modifications de cette politique</h2>
+<h2>9. Modifications de cette politique</h2>
 <p>Nous pouvons mettre à jour cette politique si le service ou la réglementation évoluent. Nous publierons les modifications sur cette page, avec leur date.</p>

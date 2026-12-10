@@ -66,7 +66,9 @@ chat:
     greeting: "Hei! Spør meg om hva som helst om menyen — anbefalinger, ingredienser, allergier, eller noe annet."
     placeholder: "Skriv spørsmålet ditt…"
     send: "Send"
-    disclaimer: "AI-genererte svar. Bekreft med personalet ved alvorlig allergi."
+    disclaimer: "Svar fra en ekstern AI: ikke skriv personopplysninger. Alvorlig allergi? Spør personalet."
+    # Link under the chat to the privacy policy's diners section (/privacidad#comensales).
+    privacy: "Personvern"
     error_fallback: "Beklager, jeg har problemer med å svare akkurat nå — spør gjerne personalet."
     daily_limit: "Jeg har allerede svart på mange spørsmål i dag; personalet vårt hjelper deg gjerne."
     # Fixed closing sentence our code adds when the customer has an allergy (SmartWaiterStaffNote).

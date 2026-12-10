@@ -68,7 +68,9 @@ chat:
     greeting: "مرحبًا! اسألني عن أي شيء يخص القائمة — التوصيات، المكونات، الحساسية، أو أي شيء آخر."
     placeholder: "اكتب سؤالك…"
     send: "إرسال"
-    disclaimer: "إجابات تم إنشاؤها بالذكاء الاصطناعي. يرجى التأكيد مع الموظفين إذا كانت لديك حساسية شديدة."
+    disclaimer: "يجيب ذكاء اصطناعي خارجي: لا تكتب بيانات شخصية. في حال الحساسية الشديدة، تأكد مع الموظفين."
+    # Link under the chat to the privacy policy's diners section (/privacidad#comensales).
+    privacy: "الخصوصية"
     error_fallback: "عذرًا، أواجه صعوبة في الإجابة الآن — يرجى سؤال أحد الموظفين."
     daily_limit: "لقد أجبت عن أسئلة كثيرة اليوم؛ سيسعد طاقمنا بمساعدتك."
     # Fixed closing sentence our code adds when the customer has an allergy (SmartWaiterStaffNote).

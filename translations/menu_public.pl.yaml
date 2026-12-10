@@ -66,7 +66,9 @@ chat:
     greeting: "Cześć! Zapytaj mnie o cokolwiek związanego z menu — polecane dania, składniki, alergeny lub coś innego."
     placeholder: "Wpisz swoje pytanie…"
     send: "Wyślij"
-    disclaimer: "Odpowiedzi generowane przez AI. W razie poważnej alergii potwierdź to z personelem."
+    disclaimer: "Odpowiada zewnętrzna AI: nie podawaj danych osobowych. Poważna alergia? Potwierdź z personelem."
+    # Link under the chat to the privacy policy's diners section (/privacidad#comensales).
+    privacy: "Prywatność"
     error_fallback: "Przepraszam, mam teraz problem z odpowiedzią — zapytaj proszę naszego personelu."
     daily_limit: "Odpowiedziałem już dziś na wiele pytań; nasz personel chętnie ci pomoże."
     # Fixed closing sentence our code adds when the customer has an allergy (SmartWaiterStaffNote).
