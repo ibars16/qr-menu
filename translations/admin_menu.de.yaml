@@ -156,6 +156,7 @@ product:
     add_to_category: 'Gericht zu %category% hinzufügen'
     duplicate_badge: 'Doppelt'
     duplicate_title: 'In dieser Kategorie gibt es schon ein Gericht mit diesem Namen. Wenn Sie es nicht wollen, löschen Sie es; sonst machen Sie es sichtbar.'
+    vertical_photo_badge: 'Hochformat'
     hidden: Ausgeblendet
     hidden_reason:
         category_hidden: die Kategorie ist ausgeblendet
@@ -210,6 +211,7 @@ upload:
     limits_photo: 'Foto: JPEG, PNG oder WebP (max. 8 MB)'
     limits_video: 'Video: MP4 (max. 60 MB). Nur die ersten 6 Sekunden werden verwendet.'
     small_photo: 'Dieses Foto ist klein und kann auf der Speisekarte unscharf wirken.'
+    vertical_photo: 'Dieses Foto ist im Hochformat und wird auf der Speisekarte mit Rändern an den Seiten angezeigt.'
     change: Ändern
     delete: 'Foto entfernen'
     confirm_delete: 'Foto dieses Gerichts entfernen? Das kann nicht rückgängig gemacht werden.'
@@ -269,6 +271,8 @@ ai_photo:
     discard: 'Verwerfen'
     pending: 'Mit KI erstelltes Foto. Es wird beim Speichern übernommen.'
     enhance_saved: 'Mit KI verbessertes Foto, im Gericht gespeichert.'
+    extend: 'Mit KI ins Querformat bringen'
+    extend_saved: 'Foto mit KI ins Querformat gebracht und im Gericht gespeichert.'
     revert: 'Zurück zum Original'
     reverted: 'Das Originalfoto ist wieder da.'
     saved: 'KI-Foto erstellt und beim Gericht gespeichert.'
@@ -304,6 +308,7 @@ ai_photo:
         draft_expired: 'Das KI-Foto ist abgelaufen. Erstellen Sie es bitte neu.'
         no_owner_photo: 'Nur selbst hochgeladene Fotos können verbessert werden.'
         enhance_refused: 'Dieses Foto konnten wir nicht verbessern. Versuchen Sie es mit einem anderen Foto des Gerichts.'
+        extend_refused: 'Dieses Foto konnten wir nicht anpassen. Versuchen Sie es mit einem anderen Foto des Gerichts.'
         no_original: 'Das Originalfoto ist nicht mehr verfügbar.'
     batch:
         offer_singular: '%count% Gericht hat kein Foto'

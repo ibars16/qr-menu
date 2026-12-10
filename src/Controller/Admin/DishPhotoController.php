@@ -33,7 +33,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *   new one).
  * - "Mejorar con IA" (enhance()): a saved dish only, applied at once, the
  *   owner's original kept aside until revert() ("Volver a la original")
- *   or any other change of photo (ProductImageReplacer).
+ *   or any other change of photo (ProductImageReplacer). "Ajustar a
+ *   horizontal con IA" (extend()) is the same, only widening the photo.
  * - after an import: importStep() does one dish per request, the browser
  *   repeats it until done (resumable from Carta); importDismiss() hides it.
  *
@@ -101,13 +102,27 @@ class DishPhotoController extends AbstractController
     #[RequiresAi(AiAccess::PHOTOS)]
     public function enhance(Product $product): JsonResponse
     {
+        return $this->retouch($product, false);
+    }
+
+    /** "Ajustar a horizontal con IA": the vertical/square photo widened to 4:3, the dish untouched. */
+    #[IsGranted('ROLE_OWNER')]
+    #[Route('/products/{id}/ai-photo/extend', name: 'product_ai_photo_extend', methods: ['POST'], requirements: ['id' => '\d{1,9}'])]
+    #[RequiresAi(AiAccess::PHOTOS)]
+    public function extend(Product $product): JsonResponse
+    {
+        return $this->retouch($product, true);
+    }
+
+    private function retouch(Product $product, bool $extend): JsonResponse
+    {
         $restaurant = $this->restaurant();
         if ($product->getCategory()->getRestaurant() !== $restaurant) {
             throw $this->createAccessDeniedException();
         }
 
         try {
-            $filename = $this->generator->enhance($product);
+            $filename = $this->generator->enhance($product, $extend);
         } catch (DishPhotoException $e) {
             return $this->failure($e, $restaurant);
         }

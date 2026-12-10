@@ -200,6 +200,9 @@ final class AiAccessGateTest extends WebTestCase
         $this->client->request('POST', '/admin/products/1/ai-photo/enhance');
         $this->assertBlockedJson();
 
+        $this->client->request('POST', '/admin/products/1/ai-photo/extend');
+        $this->assertBlockedJson();
+
         $this->client->request('POST', '/admin/menu/import/1/photos/step');
         $this->assertBlockedJson();
     }
@@ -259,6 +262,9 @@ final class AiAccessGateTest extends WebTestCase
         self::assertStringContainsString(self::BLOCKED, $this->uploadPageAfterImport());
 
         $this->generatePhoto();
+        $this->assertBlockedJson();
+
+        $this->client->request('POST', '/admin/products/1/ai-photo/extend');
         $this->assertBlockedJson();
 
         $this->client->request('POST', '/admin/idioma/convertir');

@@ -18,6 +18,8 @@ final class DishPhotoException extends \RuntimeException
     public const REASON_NO_OWNER_PHOTO = 'no_owner_photo';
     /** "Mejorar con IA": the provider gave no retouched photo (Refused, with its own message). */
     public const REASON_ENHANCE_REFUSED = 'enhance_refused';
+    /** "Ajustar a horizontal con IA": the provider gave no widened photo (Refused, with its own message). */
+    public const REASON_EXTEND_REFUSED = 'extend_refused';
 
     public function __construct(public readonly string $reason, ?\Throwable $previous = null)
     {

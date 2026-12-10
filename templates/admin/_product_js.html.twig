@@ -32,6 +32,7 @@
     // A photo with a side under this gets the soft "puede verse borrosa" notice (UploadValidator::DISH_IMAGE_SHARP_SIDE).
     const SMALL_PHOTO_SIDE = {{ constant('App\\Service\\Upload\\UploadValidator::DISH_IMAGE_SHARP_SIDE') }};
     const MSG_AI_PHOTO_ENHANCE_SAVED = "{{ 'ai_photo.enhance_saved'|trans({}, 'admin_menu')|e('js') }}";
+    const MSG_AI_PHOTO_EXTEND_SAVED = "{{ 'ai_photo.extend_saved'|trans({}, 'admin_menu')|e('js') }}";
     const MSG_AI_PHOTO_REVERTED = "{{ 'ai_photo.reverted'|trans({}, 'admin_menu')|e('js') }}";
     const MSG_PHOTO_CONFIRM_DELETE = "{{ 'upload.confirm_delete'|trans({}, 'admin_menu')|e('js') }}";
     const MSG_PHOTO_DELETED = "{{ 'upload.deleted'|trans({}, 'admin_menu')|e('js') }}";
@@ -168,7 +169,7 @@
                 S.savedMedia = { image: data.image, clip: data.videoClip, source: data.imageSource ?? null, canRevert: !!data.canRevert };
                 renderProductMedia(data.image, data.videoClip);
                 AiPhoto.updateEnhance();
-                if (S.savedMedia.canRevert) AiPhoto.showEnhanced();
+                if (S.savedMedia.canRevert) AiPhoto.showEnhanced(data.retouch === 'extend' ? 'extend' : 'enhance');
 
                 document.querySelectorAll('.tag-pill').forEach(p =>
                     p.classList.toggle('on', data.tags.includes(parseInt(p.dataset.tagId)))
@@ -1342,8 +1343,9 @@
     function clearMediaPreview(area) {
         area.querySelectorAll('img, video').forEach(el => el.remove());
         area.classList.remove('loading', 'framing', 'dragging');
-        // No photo (or a clip) until a new <img> loads: no "foto pequeña" notice.
+        // No photo (or a clip) until a new <img> loads: no "foto pequeña" / "vertical" notice.
         S.photoSmall = false;
+        S.photoVertical = false;
         AiPhoto.updateEnhance();
         area.closest('.field').querySelectorAll('.clip-frame-hint').forEach(el => el.classList.remove('show'));
     }
@@ -1366,6 +1368,9 @@
             area.classList.remove('loading');
             // The real size of whatever photo is in the box (saved, picked or an AI draft).
             S.photoSmall = Math.min(img.naturalWidth, img.naturalHeight) < SMALL_PHOTO_SIDE;
+            // Vertical or square (the browser has applied any EXIF turn):
+            // shown whole on the menu, with the theme's colour at the sides.
+            S.photoVertical = img.naturalHeight >= img.naturalWidth;
             AiPhoto.updateEnhance();
         };
         img.src = src;
@@ -1653,7 +1658,10 @@
         // "Generar"; the original is kept on the server, so instead of
         // "Descartar" there's "Volver a la original" (revert()). "Otra"
         // starts again from that original. Counts on the same quota.
-        async enhance() {
+        // kind 'extend': "Ajustar a horizontal con IA" — the same, only the
+        // photo widened at the sides (vertical/square photos).
+        async enhance(kind = 'enhance') {
+            if (kind !== 'extend') kind = 'enhance';
             if (this.busy || this.exhausted || !S.productId) return;
             showMediaError(null);
             this.showPlanButton(false);
@@ -1661,7 +1669,7 @@
 
             let res = null, data = null;
             try {
-                res = await fetch(`/admin/products/${S.productId}/ai-photo/enhance`, { method: 'POST' });
+                res = await fetch(`/admin/products/${S.productId}/ai-photo/${kind}`, { method: 'POST' });
                 data = await res.json();
             } catch (e) {
                 data = null;
@@ -1681,15 +1689,15 @@
             S.savedMedia = { image: data.image, clip: null, source: data.imageSource, canRevert: true };
             S.mediaChanged = true;
             renderProductMedia(data.image, null);
-            this.showEnhanced();
+            this.showEnhanced(kind);
             this.updateEnhance();
-            showToast(MSG_AI_PHOTO_ENHANCE_SAVED, 'success');
+            showToast(kind === 'extend' ? MSG_AI_PHOTO_EXTEND_SAVED : MSG_AI_PHOTO_ENHANCE_SAVED, 'success');
         },
 
-        // An enhanced photo on the dish: "Otra" (from the original) + "Volver a la original".
-        showEnhanced() {
-            this.mode = 'enhance';
-            this.showPending('enhanced');
+        // An enhanced (or widened) photo on the dish: "Otra" (from the original, same kind) + "Volver a la original".
+        showEnhanced(kind = 'enhance') {
+            this.mode = kind;
+            this.showPending(kind === 'extend' ? 'extended' : 'enhanced');
         },
 
         // "Volver a la original": the kept original back on the dish, at once.
@@ -1710,7 +1718,7 @@
 
         // "Otra": one more of whichever kind the pending one is.
         again() {
-            return this.mode === 'enhance' ? this.enhance() : this.generate();
+            return this.mode === 'enhance' || this.mode === 'extend' ? this.enhance(this.mode) : this.generate();
         },
 
         // "Mejorar con IA" only for a saved dish whose saved photo is the
@@ -1718,27 +1726,33 @@
         // pending. A small photo in the box (S.photoSmall, set when its
         // <img> loads): the soft notice, with the button right under it —
         // only if it can be used now (quota left); else just the notice.
+        // A vertical/square one (S.photoVertical): its own notice (staff
+        // too), and "Ajustar a horizontal con IA" instead of any "Mejorar"
+        // — one AI button only, also when it's small as well.
         updateEnhance() {
             const can = !!S.productId && !!S.savedMedia?.image && !S.savedMedia?.clip && !S.savedMedia?.source
                 && !S.aiPhotoToken && !panelEl('p-img-input')?.files?.length;
             const small = !!S.photoSmall;
+            const vertical = !!S.photoVertical;
             document.querySelectorAll('.photo-small-notice').forEach(n => { n.hidden = !small; });
+            document.querySelectorAll('.photo-vertical-notice').forEach(n => { n.hidden = !vertical; });
             document.querySelectorAll('.ai-enhance-btn').forEach(b => {
-                b.hidden = b.classList.contains('ai-enhance-btn--notice') ? !(can && small && !this.exhausted) : !(can && !small);
+                b.hidden = vertical || (b.classList.contains('ai-enhance-btn--notice') ? !(can && small && !this.exhausted) : !(can && !small));
             });
+            document.querySelectorAll('.ai-extend-btn').forEach(b => { b.hidden = !(can && vertical && !this.exhausted); });
         },
 
         // 'draft' (a dish not saved yet): "se aplicará al guardar" +
         // Otra/Descartar; 'saved': a generated photo already on the dish,
-        // only Otra (Eliminar foto is the way back); 'enhanced': an
-        // enhanced photo on the dish, Otra + "Volver a la original".
+        // only Otra (Eliminar foto is the way back); 'enhanced' / 'extended':
+        // an enhanced / widened photo on the dish, Otra + "Volver a la original".
         showPending(mode) {
-            const text = { saved: MSG_AI_PHOTO_SAVED, enhanced: MSG_AI_PHOTO_ENHANCE_SAVED }[mode] ?? MSG_AI_PHOTO_PENDING;
+            const text = { saved: MSG_AI_PHOTO_SAVED, enhanced: MSG_AI_PHOTO_ENHANCE_SAVED, extended: MSG_AI_PHOTO_EXTEND_SAVED }[mode] ?? MSG_AI_PHOTO_PENDING;
             document.querySelectorAll('.ai-photo-pending').forEach(el => {
                 el.hidden = false;
                 el.querySelector('.ai-photo-pending-text').textContent = text;
                 el.querySelectorAll('.ai-photo-discard-btn').forEach(b => { b.hidden = mode !== 'draft'; });
-                el.querySelectorAll('.ai-photo-revert-btn').forEach(b => { b.hidden = mode !== 'enhanced'; });
+                el.querySelectorAll('.ai-photo-revert-btn').forEach(b => { b.hidden = mode !== 'enhanced' && mode !== 'extended'; });
             });
         },
 

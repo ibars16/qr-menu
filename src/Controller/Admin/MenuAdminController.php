@@ -420,6 +420,10 @@ class MenuAdminController extends AbstractController
             'imageSource'       => $product->getImageSource(),
             // A "Mejorar con IA" photo whose original is kept: "Volver a la original".
             'canRevert'         => $this->imageReplacer->originalPath($product) !== null,
+            // Which retouch that was, for "Otra": a vertical/square original
+            // can only have been widened ("Ajustar a horizontal con IA" — the
+            // editor offers nothing else for one), any other was enhanced.
+            'retouch'           => $this->retouchKind($this->imageReplacer->originalPath($product)),
             'videoFocusX'       => $product->getVideoFocusX(),
             'videoFocusY'       => $product->getVideoFocusY(),
             'videoZoom'         => $product->getVideoZoom(),
@@ -744,6 +748,17 @@ class MenuAdminController extends AbstractController
         $em->flush();
 
         return $this->json(['videoClip' => $newFilename, 'image' => $posterFilename, 'trimmed' => $trimmed]);
+    }
+
+    /** 'extend' / 'enhance' for a kept original (see 'retouch' in the dish's JSON), null without one. */
+    private function retouchKind(?string $original): ?string
+    {
+        if ($original === null) {
+            return null;
+        }
+        $size = PhotoShrinker::displayedSize($original);
+
+        return $size !== null && $size[1] >= $size[0] ? 'extend' : 'enhance';
     }
 
     /**

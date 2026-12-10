@@ -194,6 +194,7 @@ final class StaffPermissionsTest extends WebTestCase
 
         self::assertSame(403, $this->post('/admin/products/ai-photo/generate', ['name' => 'Paella']));
         self::assertSame(403, $this->post('/admin/products/' . $dish->getId() . '/ai-photo/enhance'));
+        self::assertSame(403, $this->post('/admin/products/' . $dish->getId() . '/ai-photo/extend'));
         self::assertSame(403, $this->post('/admin/products/' . $dish->getId() . '/image/ai', ['token' => 'x']));
         self::assertSame(403, $this->post('/admin/menu/import/' . $batch->getId() . '/photos/step'));
         self::assertSame([], FakeDishImageGenerator::$prompts, 'nothing reached the AI');

@@ -156,6 +156,7 @@ product:
     add_to_category: 'Add dish to %category%'
     duplicate_badge: 'Duplicate'
     duplicate_title: 'There is already a dish with this name in this category. If you don''t want it, delete it; if you do, make it visible.'
+    vertical_photo_badge: 'Portrait photo'
     hidden: Hidden
     hidden_reason:
         category_hidden: its category is hidden
@@ -210,6 +211,7 @@ upload:
     limits_photo: 'Photo: JPEG, PNG or WebP (max 8 MB)'
     limits_video: 'Video: MP4 (max 60 MB). Only the first 6 seconds are used.'
     small_photo: 'This photo is small and may look blurry on the menu.'
+    vertical_photo: 'This photo is vertical and will appear with borders on the sides on the menu.'
     change: Change
     delete: 'Remove photo'
     confirm_delete: 'Remove this dish''s photo? This can''t be undone.'
@@ -269,6 +271,8 @@ ai_photo:
     discard: 'Discard'
     pending: 'Photo created with AI. It will be applied when you save.'
     enhance_saved: 'Photo enhanced with AI and saved to the dish.'
+    extend: 'Make landscape with AI'
+    extend_saved: 'Photo made landscape with AI and saved to the dish.'
     revert: 'Back to the original'
     reverted: 'The original photo is back.'
     saved: 'AI photo created and saved to the dish.'
@@ -304,6 +308,7 @@ ai_photo:
         draft_expired: 'The AI photo has expired. Please generate it again.'
         no_owner_photo: 'Only photos you uploaded yourself can be enhanced.'
         enhance_refused: 'We couldn''t enhance this photo. Try another photo of the dish.'
+        extend_refused: 'We couldn''t adjust this photo. Try another photo of the dish.'
         no_original: 'The original photo is no longer available.'
     batch:
         offer_singular: '%count% dish has no photo'

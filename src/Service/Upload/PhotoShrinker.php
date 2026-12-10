@@ -71,6 +71,24 @@ class PhotoShrinker
     }
 
     /**
+     * [width, height] as the photo is SHOWN — browsers apply the EXIF
+     * orientation, so 5–8 swap the sides; an unreadable one counts as
+     * none, as a browser does. Null when it isn't a readable image.
+     *
+     * @return array{0: int, 1: int}|null
+     */
+    public static function displayedSize(string $path): ?array
+    {
+        $size = @getimagesize($path);
+        if ($size === false || $size[0] <= 0 || $size[1] <= 0) {
+            return null;
+        }
+        $orientation = self::orientation($path, (string) ($size['mime'] ?? '')) ?? 1;
+
+        return $orientation >= 5 ? [$size[1], $size[0]] : [$size[0], $size[1]];
+    }
+
+    /**
      * The photo's EXIF orientation: 1 when it has none (or no EXIF at all),
      * null when it can't be trusted — see the class docblock.
      */

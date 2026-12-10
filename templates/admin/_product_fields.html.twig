@@ -280,6 +280,25 @@
                     </button>
                     {% endif %}
                 </div>
+                {# The photo in the box is vertical or square (measured in the
+                   browser like the small one; never for a clip): on the menu
+                   it shows whole, with the theme's colour at the sides. Its
+                   "Ajustar a horizontal con IA" widens it to 4:3 (owner only:
+                   staff see the notice without it). Shown/hidden by
+                   AiPhoto.updateEnhance(); while it's offered, no "Mejorar
+                   con IA" (one AI button only). #}
+                <div class="photo-vertical-notice" hidden>
+                    <p class="photo-small-notice-text">
+                        <i class="ti ti-info-circle" aria-hidden="true"></i>
+                        <span>{{ 'upload.vertical_photo'|trans({}, 'admin_menu') }}</span>
+                    </p>
+                    {% if aiPhotoAvailable %}
+                    <button type="button" class="btn ai-photo-btn ai-extend-btn{% if aiExhausted %} is-exhausted{% endif %}" hidden onclick="AiPhoto.enhance('extend')"{% if aiExhausted %} disabled{% endif %}>
+                        <i class="ti ti-arrows-horizontal" aria-hidden="true"></i>
+                        <span>{{ 'ai_photo.extend'|trans({}, 'admin_menu') }}</span>
+                    </button>
+                    {% endif %}
+                </div>
                 {% if aiPhotoAvailable %}
                 <div class="ai-photo-pending" hidden>
                     <i class="ti ti-sparkles" aria-hidden="true"></i>

@@ -156,6 +156,7 @@ product:
     add_to_category: 'Añadir plato a %category%'
     duplicate_badge: 'Repetido'
     duplicate_title: 'Ya hay un plato con este nombre en esta categoría. Si no lo quieres, bórralo; si sí, hazlo visible.'
+    vertical_photo_badge: 'Foto vertical'
     hidden: Oculto
     hidden_reason:
         category_hidden: su categoría está oculta
@@ -210,6 +211,7 @@ upload:
     limits_photo: 'Foto: JPEG, PNG o WebP (máx. 8 MB)'
     limits_video: 'Vídeo: MP4 (máx. 60 MB). Solo se usan los primeros 6 segundos.'
     small_photo: 'Esta foto es pequeña y puede verse borrosa en la carta.'
+    vertical_photo: 'Esta foto es vertical y en la carta se verá con bordes a los lados.'
     change: Cambiar
     delete: 'Eliminar foto'
     confirm_delete: '¿Eliminar la foto de este plato? No se puede deshacer.'
@@ -269,6 +271,8 @@ ai_photo:
     discard: 'Descartar'
     pending: 'Foto creada con IA. Se aplicará al guardar.'
     enhance_saved: 'Foto mejorada con IA y guardada en el plato.'
+    extend: 'Ajustar a horizontal con IA'
+    extend_saved: 'Foto ajustada a horizontal con IA y guardada en el plato.'
     revert: 'Volver a la original'
     reverted: 'Has vuelto a la foto original.'
     saved: 'Foto creada con IA y guardada en el plato.'
@@ -304,6 +308,7 @@ ai_photo:
         draft_expired: 'La foto creada con IA ha caducado. Vuelve a generarla.'
         no_owner_photo: 'Solo se pueden mejorar las fotos que has subido tú.'
         enhance_refused: 'No hemos podido mejorar esta foto. Prueba con otra foto del plato.'
+        extend_refused: 'No hemos podido ajustar esta foto. Prueba con otra foto del plato.'
         no_original: 'La foto original ya no está disponible.'
     batch:
         offer_singular: '%count% plato no tiene foto'

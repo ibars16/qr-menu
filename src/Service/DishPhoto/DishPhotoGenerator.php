@@ -13,8 +13,9 @@ use Psr\Log\LoggerInterface;
  * — refused, timed out, provider down, file rejected — the reservation is
  * given back, so only photos actually produced count.
  *
- * "Mejorar con IA" (enhance()) is one more photo for all of that:
- * same quota, same brakes, same messages.
+ * "Mejorar con IA" (enhance()) and "Ajustar a horizontal con IA"
+ * (enhance(extend: true)) are one more photo for all of that: same quota,
+ * same brakes, same messages.
  */
 class DishPhotoGenerator
 {
@@ -55,6 +56,12 @@ class DishPhotoGenerator
     }
 
     /**
+     * $extend: "Ajustar a horizontal con IA" instead — the same photo, only
+     * widened at the sides to ENHANCE_ASPECT_RATIO (DishPhotoPromptBuilder::
+     * extend()), the dish, light and colours left as they are. Everything
+     * else is "Mejorar con IA"'s: who can, input, quota, "Volver a la
+     * original". The editor offers it only for a vertical or square photo.
+     *
      * The editor's "Mejorar con IA" (always a saved dish): the owner's own
      * photo (Product::hasOwnerPhoto()) — or, on "Otra", the original kept
      * aside by the last one (ProductImageReplacer::applyEnhanced()) —
@@ -66,7 +73,7 @@ class DishPhotoGenerator
      *
      * @throws DishPhotoException
      */
-    public function enhance(Product $product): string
+    public function enhance(Product $product, bool $extend = false): string
     {
         $restaurant = $product->getCategory()->getRestaurant();
         $this->assertAvailable();
@@ -80,7 +87,7 @@ class DishPhotoGenerator
 
         // Reduced before anything is counted: if that fails, nothing was spent.
         $input = $this->reducedInput($source);
-        $prompt = $this->promptBuilder->enhance();
+        $prompt = $extend ? $this->promptBuilder->extend() : $this->promptBuilder->enhance();
 
         try {
             return $this->generate($restaurant, (string) $product->getId(),
@@ -89,7 +96,7 @@ class DishPhotoGenerator
         } catch (DishPhotoException $e) {
             // "Change the description" makes no sense here: its own message.
             throw $e->reason === DishImageFailure::Refused->value
-                ? new DishPhotoException(DishPhotoException::REASON_ENHANCE_REFUSED, $e)
+                ? new DishPhotoException($extend ? DishPhotoException::REASON_EXTEND_REFUSED : DishPhotoException::REASON_ENHANCE_REFUSED, $e)
                 : $e;
         }
     }

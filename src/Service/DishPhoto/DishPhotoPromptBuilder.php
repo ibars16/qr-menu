@@ -69,6 +69,27 @@ Strictly forbidden: any text, letters, numbers, logos or watermarks; any people,
 PROMPT;
     }
 
+    /**
+     * "Ajustar a horizontal con IA": a vertical or square photo of the
+     * owner's widened to landscape 4:3 by continuing what is already at its
+     * left and right edges (table, background) — nothing in the original
+     * changes, moves or is cropped, the food least of all. Fixed text, no
+     * dish name or description.
+     */
+    public function extend(): string
+    {
+        return <<<PROMPT
+Widen the attached photo of a real dish to landscape 4:3 by extending it ONLY at the left and right sides.
+- Keep the whole original photo exactly as it is, in the middle of the new image, at the same size: do not crop, zoom, move, rotate or straighten it.
+- Fill the new areas at the left and right by naturally continuing what is already at those edges of the photo: the same table or surface, the same background, the same perspective, lighting and colors, so the joins can't be seen.
+- Do not change, move, crop or retouch the dish, the food, the plate or vessel, or anything else in the original photo. Do not change its light, colors, contrast, sharpness or white balance.
+- Do not add any food, plates, glasses, cutlery, napkins or other objects in the new areas.
+Keep it realistic: no stylization, no illustration, no 3D render.
+
+Strictly forbidden: any text, letters, numbers, logos or watermarks; any people, hands or body parts.
+PROMPT;
+    }
+
     /** One line, no control characters, no quote marks that could close ours, capped. */
     private static function clean(string $text, int $max): string
     {

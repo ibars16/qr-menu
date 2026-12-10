@@ -156,6 +156,7 @@ product:
     add_to_category: 'Adicionar prato a %category%'
     duplicate_badge: 'Repetido'
     duplicate_title: 'Já existe um prato com este nome nesta categoria. Se não o quiser, elimine-o; se quiser, torne-o visível.'
+    vertical_photo_badge: 'Foto vertical'
     hidden: Oculto
     hidden_reason:
         category_hidden: a categoria está oculta
@@ -210,6 +211,7 @@ upload:
     limits_photo: 'Foto: JPEG, PNG ou WebP (máx. 8 MB)'
     limits_video: 'Vídeo: MP4 (máx. 60 MB). Só são usados os primeiros 6 segundos.'
     small_photo: 'Esta foto é pequena e pode ficar desfocada na ementa.'
+    vertical_photo: 'Esta foto é vertical e na ementa vai aparecer com margens dos lados.'
     change: Alterar
     delete: 'Eliminar foto'
     confirm_delete: 'Eliminar a foto deste prato? Esta ação não pode ser anulada.'
@@ -269,6 +271,8 @@ ai_photo:
     discard: 'Descartar'
     pending: 'Foto criada com IA. Será aplicada ao guardar.'
     enhance_saved: 'Foto melhorada com IA e guardada no prato.'
+    extend: 'Ajustar para horizontal com IA'
+    extend_saved: 'Foto ajustada para horizontal com IA e guardada no prato.'
     revert: 'Voltar à original'
     reverted: 'Voltou à foto original.'
     saved: 'Foto criada com IA e guardada no prato.'
@@ -304,6 +308,7 @@ ai_photo:
         draft_expired: 'A foto criada com IA expirou. Gere-a novamente.'
         no_owner_photo: 'Só é possível melhorar as fotos que tenha carregado.'
         enhance_refused: 'Não foi possível melhorar esta foto. Experimente outra foto do prato.'
+        extend_refused: 'Não foi possível ajustar esta foto. Experimente outra foto do prato.'
         no_original: 'A foto original já não está disponível.'
     batch:
         offer_singular: '%count% prato não tem foto'

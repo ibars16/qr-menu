@@ -50,15 +50,9 @@ class ImageSizeExtension extends AbstractExtension
         }
 
         return $this->cache->get('image_aspect_ratio.' . md5($file . '|' . $mtime), static function () use ($file): ?float {
-            $size = @getimagesize($file);
-            if ($size === false || $size[0] <= 0 || $size[1] <= 0) {
-                return null;
-            }
-            // Unreadable orientation → as stored (what a browser does with a broken EXIF block).
-            $orientation = PhotoShrinker::orientation($file, (string) ($size['mime'] ?? '')) ?? 1;
-            [$width, $height] = $orientation >= 5 ? [$size[1], $size[0]] : [$size[0], $size[1]];
+            $size = PhotoShrinker::displayedSize($file);
 
-            return round($width / $height, 4);
+            return $size === null ? null : round($size[0] / $size[1], 4);
         });
     }
 

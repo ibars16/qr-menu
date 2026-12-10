@@ -578,6 +578,16 @@
                                                 <i class="ti ti-copy" aria-hidden="true"></i>{{ 'product.duplicate_badge'|trans({}, 'admin_menu') }}
                                             </span>
                                         {% endif %}
+                                        {# A vertical or square photo (shown width / height ≤ 1, EXIF
+                                           turn included): whole on the menu, theme colour at the sides.
+                                           Never for a clip. Same look as "Repetido". Saving a dish
+                                           reloads this page, so it's always current. #}
+                                        {% set photoRatio = product.image and not product.videoClip ? image_aspect_ratio('products/' ~ product.image) : null %}
+                                        {% if photoRatio is not null and photoRatio <= 1 %}
+                                            <span class="dup-badge vertical-photo-badge">
+                                                <i class="ti ti-rectangle-vertical" aria-hidden="true"></i>{{ 'product.vertical_photo_badge'|trans({}, 'admin_menu') }}
+                                            </span>
+                                        {% endif %}
                                         {% include 'admin/_product_menu_notice.html.twig' %}
                                     </div>
                                     <div class="product-price">
