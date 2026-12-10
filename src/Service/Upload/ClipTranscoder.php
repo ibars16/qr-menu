@@ -9,10 +9,11 @@ use Symfony\Component\Process\Process;
  * MenuAdminController::uploadProductClip() on a file UploadValidator has
  * already accepted. Two jobs:
  *
- * - trim(): a clip longer than the cap (or heavier than the stored-size
- *   cap) is cut to its first N seconds and re-encoded — re-encoded rather
- *   than stream-copied because a copy can only cut on a keyframe, which
- *   would overshoot the cap. Scaled down to fit 1280px (never up): the
+ * - transcode(): every clip is re-encoded (H.264, faststart); one longer
+ *   than the cap (or heavier than the stored-size cap) is also cut to its
+ *   first N seconds — re-encoded rather than stream-copied because a copy
+ *   can only cut on a keyframe, which would overshoot the cap. Scaled
+ *   down to fit 1280px (never up): the
  *   clip only ever renders in a small card/detail box, so a raw 4K phone
  *   video would just be wasted bandwidth for every diner. Audio dropped —
  *   the clip always plays muted.
@@ -26,12 +27,13 @@ final class ClipTranscoder
 {
     private const TIMEOUT_SECONDS = 120;
 
-    public function trim(string $sourcePath, string $targetPath, int $maxSeconds): bool
+    /** $maxSeconds null: the whole clip, only re-encoded. */
+    public function transcode(string $sourcePath, string $targetPath, ?int $maxSeconds = null): bool
     {
         return $this->run([
             'ffmpeg', '-nostdin', '-y', '-loglevel', 'error',
             '-i', $sourcePath,
-            '-t', (string) $maxSeconds,
+            ...($maxSeconds !== null ? ['-t', (string) $maxSeconds] : []),
             '-an',
             '-vf', "scale='min(1280,iw)':'min(1280,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2",
             '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p',

@@ -654,12 +654,15 @@ class MenuAdminController extends AbstractController
      * instead of $image — a distinct, optional field, not a replacement for
      * the photo (see Product.php's docblock on $videoClip).
      *
-     * A clip over the stored caps (UploadValidator::clipMaxDurationSeconds()
-     * / clipMaxStoredSizeBytes()) is trimmed to its first N seconds here
-     * rather than rejected, and its poster (Product::$image) is extracted
-     * from the stored clip server-side — both with FFmpeg (ClipTranscoder).
-     * All-or-nothing: if either step fails, every new file is deleted and
-     * the product keeps its previous clip AND photo untouched.
+     * Every clip is re-encoded (1280px at most, no audio, faststart); one
+     * over the stored caps (UploadValidator::clipMaxDurationSeconds() /
+     * clipMaxStoredSizeBytes()) is also trimmed to its first N seconds here
+     * rather than rejected ("trimmed" = it was cut). Its poster
+     * (Product::$image) is extracted from the stored clip server-side — all
+     * with FFmpeg (ClipTranscoder). A clip that needed no cut but can't be
+     * re-encoded is kept as uploaded. Otherwise all-or-nothing: if the cut
+     * or the poster fails, every new file is deleted and the product keeps
+     * its previous clip AND photo untouched.
      */
     #[Route('/products/{id}/clip', name: 'product_clip_upload', requirements: ['id' => '\d{1,9}'], methods: ['POST'])]
     public function uploadProductClip(Product $product, Request $request, EntityManagerInterface $em): JsonResponse
@@ -698,21 +701,23 @@ class MenuAdminController extends AbstractController
 
         $trimmed = $result->durationSeconds > UploadValidator::clipMaxDurationSeconds()
             || filesize($newPath) > UploadValidator::clipMaxStoredSizeBytes();
-        if ($trimmed) {
-            $trimmedFilename = bin2hex(random_bytes(16)) . '.mp4';
-            $trimmedPath = $uploadDir . '/' . $trimmedFilename;
-            $ok = $this->clipTranscoder->trim($newPath, $trimmedPath, UploadValidator::clipMaxDurationSeconds());
-            unlink($newPath);
-            if (!$ok || filesize($trimmedPath) > UploadValidator::clipMaxStoredSizeBytes()) {
-                if (is_file($trimmedPath)) {
-                    unlink($trimmedPath);
-                }
-
-                return $processingFailed();
-            }
-            $newFilename = $trimmedFilename;
-            $newPath = $trimmedPath;
+        $encodedFilename = bin2hex(random_bytes(16)) . '.mp4';
+        $encodedPath = $uploadDir . '/' . $encodedFilename;
+        $ok = $this->clipTranscoder->transcode($newPath, $encodedPath, $trimmed ? UploadValidator::clipMaxDurationSeconds() : null)
+            && filesize($encodedPath) <= UploadValidator::clipMaxStoredSizeBytes();
+        if (!$ok && is_file($encodedPath)) {
+            unlink($encodedPath);
         }
+        if ($ok) {
+            unlink($newPath);
+            $newFilename = $encodedFilename;
+            $newPath = $encodedPath;
+        } elseif ($trimmed) {
+            unlink($newPath);
+
+            return $processingFailed();
+        }
+        // else: it needed no cut, so the clip as uploaded is kept.
 
         $posterFilename = bin2hex(random_bytes(16)) . '.jpg';
         if (!$this->clipTranscoder->extractPoster($newPath, $uploadDir . '/' . $posterFilename)) {

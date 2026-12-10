@@ -219,7 +219,7 @@ final class MenuAdminControllerClipUploadTest extends WebTestCase
         $this->clipFilesToRemove[] = $firstClip;
         $this->imageFilesToRemove[] = $firstPoster;
         self::assertResponseIsSuccessful();
-        self::assertFalse($data['trimmed'], 'a clip under the cap is stored as-is');
+        self::assertFalse($data['trimmed'], 'a clip under the cap is not cut');
         self::assertFileExists($this->productsDir . '/' . $firstClip);
         self::assertFileExists($this->productsDir . '/' . $firstPoster, 'the poster is extracted server-side, same request');
         self::assertStringEndsWith('.jpg', $firstPoster);
@@ -243,6 +243,44 @@ final class MenuAdminControllerClipUploadTest extends WebTestCase
         self::assertSame($data2['videoClip'], $product->getVideoClip());
         self::assertSame($data2['image'], $product->getImage());
         self::assertSame(round(320 / 240, 4), $product->getVideoAspectRatio(), 'dimensions are read with ffprobe on upload');
+    }
+
+    /** Every clip is re-encoded: 1280 px at most, no audio — not only the ones that get cut. */
+    public function testAShortFullHdClipWithAudioIsRecompressedWithoutBeingCut(): void
+    {
+        [$owner, $productId] = $this->makeRestaurantWithOwnerAndProduct('Clip Recompress Test');
+        $this->client->loginUser($owner);
+
+        $path = tempnam(sys_get_temp_dir(), 'clip_upload_test_') . '.mp4';
+        (new Process([
+            'ffmpeg', '-nostdin', '-y', '-loglevel', 'error',
+            '-f', 'lavfi', '-i', 'testsrc=size=1920x1080:rate=10:duration=3',
+            '-f', 'lavfi', '-i', 'sine=frequency=440:duration=3',
+            '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', $path,
+        ]))->mustRun();
+        self::assertSame("video\naudio", $this->streamTypes($path), 'the upload does have audio');
+
+        $this->client->request('POST', "/admin/products/{$productId}/clip", [], [
+            'clip' => new UploadedFile($path, 'clip.mp4', 'video/mp4', null, true),
+        ]);
+        $data = json_decode($this->client->getResponse()->getContent(), true);
+        $this->clipFilesToRemove[] = $data['videoClip'] ?? null;
+        $this->imageFilesToRemove[] = $data['image'] ?? null;
+        self::assertResponseIsSuccessful();
+
+        self::assertFalse($data['trimmed'], '3 s: not cut');
+        $stored = $this->productsDir . '/' . $data['videoClip'];
+        self::assertSame('video', $this->streamTypes($stored), 'no audio');
+        $size = (new Process(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', $stored]))->mustRun()->getOutput();
+        [$width, $height] = array_map('intval', explode(',', trim($size)));
+        self::assertLessThanOrEqual(1280, max($width, $height));
+        self::assertSame([1280, 720], [$width, $height]);
+        self::assertGreaterThan(2.5, $this->storedDurationSeconds($data['videoClip']), 'the whole clip is kept');
+    }
+
+    private function streamTypes(string $path): string
+    {
+        return trim((new Process(['ffprobe', '-v', 'error', '-show_entries', 'stream=codec_type', '-of', 'csv=p=0', $path]))->mustRun()->getOutput());
     }
 
     public function testAClipOverSixSecondsIsTrimmedInsteadOfRejected(): void
