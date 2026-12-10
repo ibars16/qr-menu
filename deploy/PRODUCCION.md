@@ -219,6 +219,24 @@ php bin/console cache:warmup --env=prod
   de la caché en disco: sin él, `var/cache/prod/pools` solo crece.
 - Al día siguiente, revisar `/var/log/qrmenu/cron.log`.
 
+### Purga diaria
+
+`app:maintenance:purge --force` (04:15) borra lo que solo crece:
+
+| Qué | A partir de |
+|---|---|
+| Importaciones de carta terminadas o muertas (filas, páginas y su carpeta en `public/uploads/menu-imports`) | 30 días |
+| Visitas a platos (`product_view`) | 13 meses |
+| Registros del camarero (`smart_waiter_exchange_log`) | 13 meses |
+| Meses del uso de IA de traducción (`translation_ai_usage`) | 13 meses |
+| Borradores de fotos IA (`var/ai_photo_drafts`) | 2 días |
+
+Nunca borra una importación pendiente de revisar ni una cuyas fotos IA se
+pueden continuar; los platos que creó se quedan. Nunca toca
+`var/ai_photo_originals`, las fotos de los platos ni nada de cobros. Las
+carpetas de `menu-imports` sin fila solo se listan. Sin `--force` solo
+cuenta (filas, ficheros y MB por apartado): úsalo a mano para ver qué haría.
+
 ## 11. Copias de seguridad
 
 - `pg_dump` diario y copia de `public/uploads` y `var/ai_photo_originals`

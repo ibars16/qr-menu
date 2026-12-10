@@ -18,6 +18,14 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 # Revendedores: pausa / reanuda los cobros con tarjeta de sus restaurantes.
 0 4 * * *   flock -n /tmp/qrmenu-resellers.lock php /app/bin/console app:resellers:sync-billing --env=prod --no-interaction >> /var/log/qrmenu/cron.log 2>&1
 
+# Purga de lo que solo crece: importaciones de carta de hace más de 30 días
+# (filas y fotos de public/uploads/menu-imports), visitas a platos y
+# registros del camarero de hace más de 13 meses, meses viejos del uso de IA
+# de traducción y borradores de fotos IA de más de 2 días. Nunca los
+# originales de "Volver a la original" ni nada de cobros (MaintenancePurger).
+# Sin --force solo cuenta: `app:maintenance:purge` a mano para ver qué haría.
+15 4 * * *  flock -n /tmp/qrmenu-purge.lock php /app/bin/console app:maintenance:purge --force --env=prod --no-interaction >> /var/log/qrmenu/cron.log 2>&1
+
 # Caché en disco: borra las entradas caducadas. La caché de la carta cambia
 # de clave cada vez que el dueño edita algo, y el contador por IP de cada
 # visitante queda en disco; el adaptador de ficheros solo borra una entrada

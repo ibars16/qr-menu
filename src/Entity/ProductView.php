@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
  * MenuController::trackView) — immutable, write-once, never updated. Mirrors
  * SmartWaiterExchangeLog's plain-createdAt style rather than
  * TimestampableTrait, since nothing here is ever revised after insert.
+ * Kept 13 months, then deleted by app:maintenance:purge (MaintenancePurger).
  *
  * $restaurant is denormalized alongside $product (same reasoning as
  * SmartWaiterExchangeLog::$restaurant) so every stats query can filter by

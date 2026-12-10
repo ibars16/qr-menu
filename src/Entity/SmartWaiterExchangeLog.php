@@ -10,7 +10,8 @@ use Doctrine\ORM\Mapping as ORM;
  * message content itself. This is the "aggregated analytics" the platform
  * keeps instead of conversation transcripts: enough to see conversation
  * volume, language mix, provider health, latency, and token/cost usage per
- * restaurant, nothing a customer typed or the assistant said.
+ * restaurant, nothing a customer typed or the assistant said. Kept 13
+ * months, then deleted by app:maintenance:purge (MaintenancePurger).
  *
  * `conversationId` groups exchanges belonging to the same chat session (the
  * same opaque token SmartWaiterConversationStore uses for the cache) so

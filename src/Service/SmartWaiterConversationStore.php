@@ -11,8 +11,8 @@ use Psr\Log\LoggerInterface;
  * length. There is deliberately no database table backing this: closing the
  * tab (sessionStorage on the client) or letting the TTL lapse is the only
  * way a conversation ever ends, and either way nothing durable is left
- * behind. See SmartWaiterExchangeLog for what *is* kept permanently
- * (aggregated, no message content).
+ * behind. See SmartWaiterExchangeLog for what *is* kept (aggregated, no
+ * message content, 13 months: app:maintenance:purge).
  *
  * Two parts:
  * - the recent turns (getHistory()): the last MAX_HISTORY_MESSAGES
