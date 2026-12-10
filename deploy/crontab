@@ -5,8 +5,12 @@
 #
 # flock -n: si la ejecución anterior sigue en marcha, la nueva no arranca.
 # Todo va a /var/log/qrmenu/cron.log (crear la carpeta; rotarla con logrotate).
+#
+# Las horas son de Madrid: la zona horaria del SISTEMA tiene que ser
+# Europe/Madrid (`timedatectl set-timezone Europe/Madrid`, ver
+# deploy/PRODUCCION.md). No se usa CRON_TZ: el cron de Debian/Ubuntu no lo
+# entiende.
 
-CRON_TZ=Europe/Madrid
 SHELL=/bin/sh
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 

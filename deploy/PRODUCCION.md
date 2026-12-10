@@ -12,6 +12,11 @@ paso cuenta con que los anteriores ya están hechos.
   (cartas en PDF).
 - `composer install --no-dev --optimize-autoloader`.
 - Fijar la versión de composer (hoy el `Dockerfile` usa `composer:latest`).
+- Copiar `docker/php/opcache-prod.ini` a `/usr/local/etc/php/conf.d/` (solo
+  en la imagen de producción: en desarrollo el código cambia sin
+  desplegar). Con `opcache.validate_timestamps=0` PHP no vuelve a mirar los
+  ficheros, así que cada despliegue termina recargando php-fpm (sección 8).
+  Ajustar `opcache.preload_user` al usuario de php-fpm.
 
 ## 2. Límites de subida
 
@@ -92,8 +97,29 @@ cabeceras de seguridad): si hay alguno, repetirlo en estos bloques.
 
 ## 4. Configuración y secretos
 
-- `APP_ENV=prod` y un `APP_SECRET` nuevo, que no sea el de desarrollo.
-- Todas las variables de `.env.example` con sus valores de producción.
+El `.env` de producción (o `.env.prod.local`, que `composer dump-env prod`
+compila; nunca en git) lleva estas variables. Aquí solo van los nombres:
+los valores, en el gestor de secretos.
+
+- **Obligatorias:** `APP_ENV` (`prod`), `APP_SECRET` (nuevo, nunca el de
+  desarrollo), `DEFAULT_URI`, `TRUSTED_HOSTS`, `TRUSTED_PROXIES` (puede ir
+  vacía, sección 5), `DATABASE_URL`, `MESSENGER_TRANSPORT_DSN`, `MAILER_DSN`,
+  `MAILER_FROM_EMAIL`, `PLATFORM_ADMIN_EMAIL`, `EXCHANGE_API_KEY`,
+  `GEMINI_API_KEY`, `GEMINI_IMAGE_API_KEY`, `GROQ_API_KEY`,
+  `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
+  `STRIPE_CONNECT_WEBHOOK_SECRET`, `STRIPE_CONNECT_ACCOUNT_EVENTS_SECRET`
+  (los tres secretos de webhook, sección 5 bis), `STRIPE_PRICE_MONTHLY`,
+  `STRIPE_PRICE_YEARLY`, `STRIPE_PRICE_RESELLER_MONTHLY`,
+  `STRIPE_PRICE_RESELLER_YEARLY`, `STRIPE_PRICE_RESELLER_EXTRA_MONTHLY`,
+  `STRIPE_PRICE_RESELLER_EXTRA_YEARLY`.
+- **Opcionales** (vacías o sin poner, la app sigue): `OPENROUTER_API_KEY`,
+  `OPENAI_API_KEY`, `MISTRAL_API_KEY`, `DEEPSEEK_API_KEY` (más proveedores
+  para el camarero), `GEMINI_IMAGE_MODEL`, `STRIPE_CONNECT_COUNTRY`,
+  `STRIPE_CONNECT_CURRENCY` (tienen valor por defecto en
+  `config/services.yaml`: no ponerlas vacías), `DEMO_MENU_SLUG`.
+
+Además:
+
 - `DEFAULT_URI=https://omnimenu.app`: la URL pública, con https y sin barra
   final. Es la dirección de los enlaces de los emails
   que salen del cron (`app:billing:send-notices`). Si está vacía o es
@@ -148,6 +174,22 @@ variables (vacías en dev y test, donde no cambian nada):
 - Esto solo arregla las URLs de las peticiones web. Las del cron no tienen
   petición y salen de `DEFAULT_URI` (sección 4).
 
+## 5 bis. Webhooks de Stripe
+
+Tres destinos en el panel de Stripe (modo live), cada uno con su secreto de
+firma en su variable. Sin el secreto, el endpoint responde error y lo
+apunta en el log; sin el webhook, un pago no se aplica hasta que lo recoge
+`app:billing:reconcile` de madrugada.
+
+| URL | Alcance en Stripe | Eventos | Secreto |
+|---|---|---|---|
+| `https://omnimenu.app/stripe/webhook` | Tu cuenta | `checkout.session.completed`, `invoice.paid`, `customer.subscription.updated`, `customer.subscription.deleted` | `STRIPE_WEBHOOK_SECRET` |
+| `https://omnimenu.app/stripe/connect-webhook` | Cuentas conectadas (eventos *snapshot*) | los mismos cuatro | `STRIPE_CONNECT_WEBHOOK_SECRET` |
+| `https://omnimenu.app/stripe/connect-account-events` | Tu cuenta, eventos *thin* de Accounts v2 | `v2.core.account*` (la app relee la cuenta: da igual cuál) | `STRIPE_CONNECT_ACCOUNT_EVENTS_SECRET` |
+
+Comprobar tras crearlos: "Enviar evento de prueba" desde el panel debe
+recibir un 200 (o un error de la app en el log, nunca un 400 de firma).
+
 ## 6. Sesiones fuera de /tmp
 
 - Hoy las sesiones van al sitio por defecto de PHP (`/tmp` del contenedor):
@@ -190,6 +232,10 @@ php bin/console cache:clear --env=prod
 php bin/console cache:warmup --env=prod
 ```
 
+Y al final, recargar php-fpm (`kill -USR2 1` dentro del contenedor, o
+`systemctl reload php8.4-fpm`): con `opcache.validate_timestamps=0` (sección
+1) seguiría sirviendo el código anterior.
+
 ## 9. Comprobaciones de una sola vez, tras el primer despliegue
 
 - **Datos de referencia, antes de abrir la app:** las migraciones solo crean
@@ -213,10 +259,32 @@ php bin/console cache:warmup --env=prod
 
 ## 10. Tareas programadas
 
-- Instalar `deploy/crontab` (revendedores a las 04:00, tipos de cambio a las
-  05:30, hora de Madrid). La traducción de ingredientes va **comentada**: está
-  pausada. `cache:pool:prune` (04:45) borra cada día las entradas caducadas
-  de la caché en disco: sin él, `var/cache/prod/pools` solo crece.
+- **Zona horaria del sistema** (del servidor donde corre cron, no del
+  contenedor de PHP): `timedatectl set-timezone Europe/Madrid`, y comprobar
+  con `timedatectl` (o `date`) que dice CET/CEST. Las horas de
+  `deploy/crontab` son de Madrid y **no** dependen de `CRON_TZ` (el cron de
+  Debian/Ubuntu no lo entiende). Tras cambiarla, reiniciar cron
+  (`systemctl restart cron`). PHP sigue con su `date.timezone`, que no se
+  toca aquí (hoy no se fija en ningún sitio: UTC).
+- `mkdir -p /var/log/qrmenu` (y logrotate, sección 7).
+- Instalar `deploy/crontab` (`crontab -e`, o `/etc/cron.d/qrmenu` añadiendo
+  el usuario tras la hora). Si PHP va en Docker, anteponer
+  `docker exec <contenedor>` a cada `php`. Todas las líneas llevan
+  `flock -n`: si la anterior sigue en marcha, la nueva no arranca. Lo que
+  debe quedar, hora de Madrid:
+
+  | Cuándo | Comando | Para qué |
+  |---|---|---|
+  | cada 5 min | `app:translations:complete` | Traducciones de las cartas en segundo plano |
+  | 03:30 | `app:billing:reconcile` | Cobros cuyo `invoice.paid` no llegó |
+  | 04:00 | `app:resellers:sync-billing` | Pausa / reanuda cobros de los revendedores |
+  | 04:15 | `app:maintenance:purge --force` | Purga diaria (abajo) |
+  | 04:45 | `cache:pool:prune` | Caché en disco: sin él, `var/cache/prod/pools` solo crece |
+  | 05:30 | `app:update-exchange-rates` | Tipos de cambio |
+  | 10:00 | `app:billing:send-notices` | Emails de fin de prueba / carta pausada |
+  | (02:30) | `app:global-ingredients:translate` | **Comentada**: pausada, no activar sin OK del dueño |
+
+  Si esta tabla y `deploy/crontab` no coinciden, manda `deploy/crontab`.
 - Al día siguiente, revisar `/var/log/qrmenu/cron.log`.
 
 ### Purga diaria
@@ -261,4 +329,6 @@ cuenta (filas, ficheros y MB por apartado): úsalo a mano para ver qué haría.
 - **Legal:** rellenar `config/legal.yaml` (empresa, datos fiscales…).
 - **IA:** pasar Gemini y Groq a claves **de pago** (las gratuitas tienen cupo
   diario).
-- **Crontab:** instalarlo y revisar `cron.log` al día siguiente.
+- **Crontab:** zona horaria del sistema en Europe/Madrid, instalarlo y
+  revisar `cron.log` al día siguiente (sección 10).
+- **Webhooks de Stripe:** los tres de la sección 5 bis, en modo live.
