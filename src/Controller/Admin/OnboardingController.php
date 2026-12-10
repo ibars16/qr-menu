@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\User;
+use App\Service\Upload\PhotoShrinker;
 use App\Service\Upload\UploadProfile;
 use App\Service\Upload\UploadValidator;
 use Doctrine\ORM\EntityManagerInterface;
@@ -32,7 +33,7 @@ class OnboardingController extends AbstractController
     private const TAGLINE_MAX = 160;
 
     #[Route('/bienvenida', name: 'onboarding', methods: ['GET', 'POST'])]
-    public function onboarding(Request $request, EntityManagerInterface $em, UploadValidator $uploadValidator, TranslatorInterface $translator): Response
+    public function onboarding(Request $request, EntityManagerInterface $em, UploadValidator $uploadValidator, TranslatorInterface $translator, PhotoShrinker $photoShrinker): Response
     {
         $user = $this->getUser();
         $restaurant = $user instanceof User ? $user->getRestaurant() : null;
@@ -90,6 +91,11 @@ class OnboardingController extends AbstractController
                         array_map(static fn (string $p) => is_file($p) && unlink($p), $moved);
                         $errors['upload'] = $translator->trans('upload_error', [], 'admin_onboarding');
                         break;
+                    }
+                    // The hero: a light, upright JPEG of at most HERO_MAX_SIDE px,
+                    // or the original untouched (PhotoShrinker). Not the logo.
+                    if ($dir === 'heroes') {
+                        $name = $photoShrinker->shrink($path, $name, PhotoShrinker::HERO_MAX_SIDE);
                     }
                     $moved[] = $path . '/' . $name;
                     $set($name);

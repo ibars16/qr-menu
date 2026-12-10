@@ -7,6 +7,7 @@ use App\Service\AiAccess;
 use App\Service\ContactDetailsNormalizer;
 use App\Service\MenuLanguageChanger;
 use App\Service\OwnerTextTranslationPruner;
+use App\Service\Upload\PhotoShrinker;
 use App\Service\Upload\UploadProfile;
 use App\Service\Upload\UploadQualityWarning;
 use App\Service\Upload\UploadValidationError;
@@ -244,6 +245,7 @@ class SettingsController extends AbstractController
         EntityManagerInterface $em,
         UploadValidator $uploadValidator,
         TranslatorInterface $translator,
+        PhotoShrinker $photoShrinker,
     ): JsonResponse {
         $restaurant = $this->getUser()->getRestaurant();
         if (!$restaurant) {
@@ -305,8 +307,11 @@ class SettingsController extends AbstractController
         } catch (FileException) {
             return $this->json(['ok' => false, 'error' => $t($uploadErrorKey)], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
+        // The hero: a light, upright JPEG of at most HERO_MAX_SIDE px, or the
+        // original untouched (PhotoShrinker). Logos are left as they are.
+        $stored = $isLogo ? $result->safeFilename : $photoShrinker->shrink($dir, $result->safeFilename, PhotoShrinker::HERO_MAX_SIDE);
 
-        $set($result->safeFilename);
+        $set($stored);
         $restaurant->bumpMenuContentVersion();
         $em->flush();
         $this->deleteUpload($dir, $old);
@@ -322,7 +327,7 @@ class SettingsController extends AbstractController
 
         return $this->json([
             'ok'      => true,
-            'url'     => $request->getBasePath() . '/uploads/' . $subdir . '/' . $result->safeFilename,
+            'url'     => $request->getBasePath() . '/uploads/' . $subdir . '/' . $stored,
             'message' => $t($isLogo ? 'toast.logo_saved' : 'toast.hero_image_saved'),
             'notices' => $notices,
         ]);

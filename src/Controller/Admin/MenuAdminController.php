@@ -32,6 +32,7 @@ use App\Service\ProductAllergenResolver;
 use App\Service\ProductEffectiveTags;
 use App\Service\ProductTranslationService;
 use App\Service\Upload\ClipTranscoder;
+use App\Service\Upload\PhotoShrinker;
 use App\Service\Upload\ProductImageReplacer;
 use App\Service\Upload\UploadProfile;
 use App\Service\Upload\UploadValidationError;
@@ -588,7 +589,7 @@ class MenuAdminController extends AbstractController
      * dish doesn't have one yet to upload against).
      */
     #[Route('/products/{id}/image', name: 'product_image_upload', requirements: ['id' => '\d{1,9}'], methods: ['POST'])]
-    public function uploadProductImage(Product $product, Request $request, EntityManagerInterface $em): JsonResponse
+    public function uploadProductImage(Product $product, Request $request, EntityManagerInterface $em, PhotoShrinker $photoShrinker): JsonResponse
     {
         $this->assertOwner($product->getCategory()->getRestaurant());
 
@@ -619,6 +620,9 @@ class MenuAdminController extends AbstractController
         } catch (FileException) {
             return $this->json(['error' => $this->translator->trans('error.image_upload_failed', domain: 'admin_menu')], 500);
         }
+        // A light, upright JPEG of at most DISH_MAX_SIDE px — or the original
+        // untouched whenever that can't be done safely (PhotoShrinker).
+        $newFilename = $photoShrinker->shrink($this->imageReplacer->productsDir(), $newFilename, PhotoShrinker::DISH_MAX_SIDE);
 
         // Old photo deleted, any clip dropped (a chosen photo always wins —
         // see ProductImageReplacer), imageSource back to null: the owner's own.
