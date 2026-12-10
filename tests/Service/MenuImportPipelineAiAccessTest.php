@@ -8,6 +8,7 @@ use App\Entity\Restaurant;
 use App\Enum\MenuImportBatchStatus;
 use App\Enum\MenuImportPageStatus;
 use App\Service\AI\AIProviderFactory;
+use App\Service\AI\AiKeyScope;
 use App\Service\AiAccess;
 use App\Service\DishPhoto\DishPhotoQuota;
 use App\Service\MenuImportAssembler;
@@ -46,6 +47,7 @@ final class MenuImportPipelineAiAccessTest extends TestCase
             $this->createStub(EntityManagerInterface::class),
             new NullLogger(),
             new AiAccess($this->createStub(DishPhotoQuota::class)),
+            new AiKeyScope(),
         );
 
         $restaurant = new Restaurant();

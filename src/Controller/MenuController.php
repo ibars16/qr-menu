@@ -8,6 +8,7 @@ use App\Enum\AllergenPresence;
 use App\Repository\ProductRepository;
 use App\Repository\RestaurantRepository;
 use App\Service\AdminLocaleResolver;
+use App\Service\AI\AiKeyScope;
 use App\Service\AiAccess;
 use App\Service\CategoryTranslationService;
 use App\Service\CurrencyConverter;
@@ -178,6 +179,7 @@ class MenuController extends AbstractController
         WarmTranslationLock $lock,
         #[Autowire(service: 'limiter.menu_warm_ip')] RateLimiterFactoryInterface $ipLimiter,
         AiAccess $aiAccess,
+        AiKeyScope $keyScope,
         TranslationAiUsageCounter $usage,
         TranslationAiCallMeter $meter,
         WarmTranslationCooldown $cooldown,
@@ -195,6 +197,7 @@ class MenuController extends AbstractController
         if (!$aiAccess->allows($restaurant, AiAccess::TRANSLATIONS) || $this->hiddenUntilEmailConfirmed($restaurant)) {
             return $this->json(['ok' => false], 503);
         }
+        $keyScope->selectFor($restaurant);
 
         $locale = $request->query->get('lang', '');
         if (!$menuPreferencesResolver->isLanguageSupported($locale)) {

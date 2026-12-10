@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Service\AdminLocaleResolver;
+use App\Service\AI\AiKeyScope;
 use App\Service\AiAccess;
 use App\Service\ContactDetailsNormalizer;
 use App\Service\MenuLanguageChanger;
@@ -41,6 +42,7 @@ class SettingsController extends AbstractController
         MenuLanguageChanger $languageChanger,
         OwnerTextTranslationPruner $ownerTextPruner,
         AiAccess $aiAccess,
+        AiKeyScope $keyScope,
     ): Response {
         $restaurant = $this->getUser()->getRestaurant();
         if (!$restaurant) {
@@ -170,6 +172,7 @@ class SettingsController extends AbstractController
                     // Converting the texts is AI work (AiAccess): not while
                     // the restaurant is off; the rest of the section saves.
                     if ($aiAccess->allows($restaurant, AiAccess::LANGUAGE_CHANGE)) {
+                        $keyScope->selectFor($restaurant);
                         $languageChange = $language;
                     } else {
                         $languageAiBlocked = true;

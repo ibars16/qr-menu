@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Repository\RestaurantRepository;
+use App\Service\AI\AiKeyScope;
 use App\Service\AiAccess;
 use App\Service\MenuPreferencesResolver;
 use App\Service\SmartWaiterService;
@@ -41,6 +42,7 @@ class SmartWaiterController extends AbstractController
         MenuPreferencesResolver $menuPreferencesResolver,
         CacheItemPoolInterface $cache,
         AiAccess $aiAccess,
+        AiKeyScope $keyScope,
         #[Autowire(service: 'limiter.smart_waiter_visitor_day')] RateLimiterFactoryInterface $visitorDayLimiter,
         #[Autowire(service: 'limiter.smart_waiter_restaurant_day')] RateLimiterFactoryInterface $restaurantDayLimiter,
     ): JsonResponse {
@@ -51,6 +53,7 @@ class SmartWaiterController extends AbstractController
         if (!$aiAccess->allows($restaurant, AiAccess::SMART_WAITER) || ($restaurant->isAwaitingEmailConfirmation() && !$this->isOwnTeam($restaurant))) {
             return $this->json(['error' => 'unavailable'], 503);
         }
+        $keyScope->selectFor($restaurant);
 
         if (!$this->allowRequest($cache, $restaurant->getId(), $request->getClientIp() ?? 'unknown')) {
             return $this->json(['error' => 'rate_limited'], 429);

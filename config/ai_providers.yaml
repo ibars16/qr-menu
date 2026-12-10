@@ -38,6 +38,14 @@
 # (the chat, translations) and getAvailableVisionProviders() (menu photos)
 # never include it, whatever its tier and priority.
 
+# free_api_key_env: optional. The key used instead of api_key_env while the
+# restaurant the call is for is on its free trial (AiAccess::usesPaidKeys()
+# false, selected through AiKeyScope); paying restaurants, those of a
+# reseller that is up to date, and calls with no restaurant behind them use
+# api_key_env. Not set or empty: api_key_env for everyone. Only Groq has
+# one: its terms don't let it train on API data on either tier. Gemini has
+# a single key, a billed project's in production (Google's terms rule out
+# its free tier for users in the EEA).
 # smart_waiter_first: Smart Waiter ONLY (never translations, language
 # detection or menu photos) tries these first, in this order, for simple and
 # complex questions alike — then everyone else in the usual tier/priority
@@ -92,6 +100,7 @@ providers:
     base_url: https://api.groq.com/openai/v1
     model: openai/gpt-oss-120b
     api_key_env: GROQ_API_KEY
+    free_api_key_env: GROQ_FREE_API_KEY
     cost_per_1m_input: 0.15
     cost_per_1m_output: 0.60
     # gpt-oss is a reasoning model and max_tokens counts its reasoning too:

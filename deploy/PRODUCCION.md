@@ -112,7 +112,9 @@ los valores, en el gestor de secretos.
   `STRIPE_PRICE_YEARLY`, `STRIPE_PRICE_RESELLER_MONTHLY`,
   `STRIPE_PRICE_RESELLER_YEARLY`, `STRIPE_PRICE_RESELLER_EXTRA_MONTHLY`,
   `STRIPE_PRICE_RESELLER_EXTRA_YEARLY`.
-- **Opcionales** (vacías o sin poner, la app sigue): `OPENROUTER_API_KEY`,
+- **Opcionales** (vacías o sin poner, la app sigue): `GROQ_FREE_API_KEY`
+  (clave gratuita de Groq para los restaurantes en prueba; sin ella, todos
+  usan `GROQ_API_KEY`), `OPENROUTER_API_KEY`,
   `OPENAI_API_KEY`, `MISTRAL_API_KEY`, `DEEPSEEK_API_KEY` (más proveedores
   para el camarero), `GEMINI_IMAGE_MODEL`, `STRIPE_CONNECT_COUNTRY`,
   `STRIPE_CONNECT_CURRENCY` (tienen valor por defecto en
@@ -327,8 +329,11 @@ cuenta (filas, ficheros y MB por apartado): úsalo a mano para ver qué haría.
   `STRIPE_PRICE_*`.
 - **Stripe:** activar el email de "pago fallido" al cliente.
 - **Legal:** rellenar `config/legal.yaml` (empresa, datos fiscales…).
-- **IA:** pasar Gemini y Groq a claves **de pago** (las gratuitas tienen cupo
-  diario).
+- **IA:** `GEMINI_API_KEY`, de un proyecto **con facturación** (las
+  condiciones de Google no permiten el nivel gratuito a usuarios del EEE):
+  la usan todos los restaurantes. `GROQ_API_KEY`, **de pago**: restaurantes
+  que pagan y los de un revendedor al día. `GROQ_FREE_API_KEY`, la
+  **gratuita**: restaurantes en la prueba (`AiAccess::usesPaidKeys()`).
 - **Crontab:** zona horaria del sistema en Europe/Madrid, instalarlo y
   revisar `cron.log` al día siguiente (sección 10).
 - **Webhooks de Stripe:** los tres de la sección 5 bis, en modo live.

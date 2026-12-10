@@ -43,6 +43,29 @@ final class AiAccess
     ) {
     }
 
+    /**
+     * Whether the restaurant's AI calls go with the paid API keys
+     * (AI\AiKeyScope, AIProviderFactory) or the free ones:
+     *
+     * - A reseller's restaurant: paid while its reseller is up to date and
+     *   it isn't archived — also while it awaits its first payment (the
+     *   reseller preparing its menu) — unless its owner is on a card free
+     *   trial that was never paid.
+     * - Anyone else's: paid once it has paid at least once and while it
+     *   isn't off (Restaurant::isExpired()). On its free trial, free.
+     */
+    public static function usesPaidKeys(Restaurant $restaurant): bool
+    {
+        $reseller = $restaurant->getReseller();
+        if ($reseller !== null) {
+            return !$reseller->isExpired()
+                && !$restaurant->isArchived()
+                && ($restaurant->getLastPaidAt() !== null || !$restaurant->isTrialActive());
+        }
+
+        return !$restaurant->isExpired() && $restaurant->getLastPaidAt() !== null;
+    }
+
     public function allows(Restaurant $restaurant, string $feature): bool
     {
         if (!$restaurant->isExpired()) {

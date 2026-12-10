@@ -3,6 +3,7 @@
 namespace App\Command;
 
 use App\Entity\Restaurant;
+use App\Service\AI\AiKeyScope;
 use App\Service\AiAccess;
 use App\Service\MenuPreferencesResolver;
 use App\Service\MenuTranslationWarmer;
@@ -81,6 +82,7 @@ final class CompleteTranslationsCommand extends Command
         private readonly TranslationAiCallMeter      $meter,
         private readonly ClockInterface              $clock,
         private readonly LoggerInterface             $logger,
+        private readonly AiKeyScope                  $keyScope,
     ) {
         parent::__construct();
     }
@@ -150,6 +152,8 @@ final class CompleteTranslationsCommand extends Command
             }
 
             $done++;
+            // Its own keys, paid or free (pairs() checked every restaurant first).
+            $this->keyScope->selectFor($restaurant);
             try {
                 $this->warmer->warm($restaurant, $locale, $pairDeadline);
             } catch (\Throwable $e) {
@@ -159,6 +163,7 @@ final class CompleteTranslationsCommand extends Command
                     'exception'    => $e,
                 ]);
             } finally {
+                $this->keyScope->reset();
                 $this->lock->release($restaurantId, $locale);
                 $this->usage->add($restaurantId, $month, $pairDeadline->callsUsed());
             }
@@ -265,8 +270,7 @@ final class CompleteTranslationsCommand extends Command
     private function pays(Restaurant $restaurant): bool
     {
         return $this->aiAccess->allows($restaurant, AiAccess::TRANSLATIONS)
-            && ($restaurant->getLastPaidAt() !== null
-                || ($restaurant->getReseller() !== null && !$restaurant->isTrialActive()));
+            && AiAccess::usesPaidKeys($restaurant);
     }
 
     private function eligible(Restaurant $restaurant, string $locale): bool

@@ -5,6 +5,7 @@ namespace App\Service;
 use App\Entity\MenuImportBatch;
 use App\Enum\MenuImportBatchStatus;
 use App\Enum\MenuImportPageStatus;
+use App\Service\AI\AiKeyScope;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -28,6 +29,7 @@ final class MenuImportPipeline
         private readonly EntityManagerInterface $em,
         private readonly LoggerInterface $logger,
         private readonly AiAccess $aiAccess,
+        private readonly AiKeyScope $keyScope,
     ) {}
 
     public function processBatch(MenuImportBatch $batch): void
@@ -50,6 +52,7 @@ final class MenuImportPipeline
 
             return;
         }
+        $this->keyScope->selectFor($batch->getRestaurant());
 
         $batch->setStatus(MenuImportBatchStatus::PROCESSING);
         $this->em->flush();

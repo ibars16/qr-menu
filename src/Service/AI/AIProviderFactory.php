@@ -16,6 +16,9 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  * is simply left out rather than being handed to the router to fail on
  * every request.
  *
+ * An entry may also name a free_api_key_env: the key used instead while
+ * AiKeyScope says the restaurant is on its free trial (see apiKey()).
+ *
  * Same "config file read at runtime by a plain service" shape as
  * DefaultTagSeeder / config/preset_tags.yaml.
  */
@@ -32,6 +35,8 @@ final class AIProviderFactory
     public function __construct(
         private readonly HttpClientInterface $httpClient,
         private readonly string $projectDir,
+        /** Paid or free key (free_api_key_env); null = always the paid one. */
+        private readonly ?AiKeyScope $keyScope = null,
     ) {}
 
     /**
@@ -50,8 +55,8 @@ final class AIProviderFactory
                 if (!$entry['enabled'] || self::isManualOnly($entry)) {
                     continue;
                 }
-                $apiKey = $this->resolveEnv($entry['api_key_env']);
-                if ($apiKey === null || $apiKey === '' || in_array($apiKey, self::PLACEHOLDER_VALUES, true)) {
+                $apiKey = $this->apiKey($entry);
+                if ($apiKey === null) {
                     continue; // not configured — silently unavailable, not a failure
                 }
 
@@ -80,8 +85,8 @@ final class AIProviderFactory
                 if (!$entry['enabled'] || self::isManualOnly($entry) || !($entry['supports_vision'] ?? false)) {
                     continue;
                 }
-                $apiKey = $this->resolveEnv($entry['api_key_env']);
-                if ($apiKey === null || $apiKey === '' || in_array($apiKey, self::PLACEHOLDER_VALUES, true)) {
+                $apiKey = $this->apiKey($entry);
+                if ($apiKey === null) {
                     continue;
                 }
 
@@ -161,8 +166,8 @@ final class AIProviderFactory
                 if (!$entry['enabled']) {
                     return null;
                 }
-                $apiKey = $this->resolveEnv($entry['api_key_env']);
-                if ($apiKey === null || $apiKey === '' || in_array($apiKey, self::PLACEHOLDER_VALUES, true)) {
+                $apiKey = $this->apiKey($entry);
+                if ($apiKey === null) {
                     return null;
                 }
 
@@ -238,6 +243,32 @@ final class AIProviderFactory
         }
 
         return $this->providersByTier = $byTier;
+    }
+
+    /**
+     * The key this entry's calls use now, or null when it has none set
+     * (empty or a placeholder). While AiKeyScope selects the free keys (a
+     * restaurant on its trial), an entry with a free_api_key_env uses that
+     * key — unless it isn't set: then its api_key_env, so without the free
+     * variable nothing changes.
+     */
+    private function apiKey(array $entry): ?string
+    {
+        if ($this->keyScope?->usesFreeKeys() && isset($entry['free_api_key_env'])) {
+            $free = $this->configuredKey($entry['free_api_key_env']);
+            if ($free !== null) {
+                return $free;
+            }
+        }
+
+        return $this->configuredKey($entry['api_key_env']);
+    }
+
+    private function configuredKey(string $envName): ?string
+    {
+        $value = $this->resolveEnv($envName);
+
+        return $value === null || $value === '' || in_array($value, self::PLACEHOLDER_VALUES, true) ? null : $value;
     }
 
     private function resolveEnv(string $name): ?string

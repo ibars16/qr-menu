@@ -4,6 +4,7 @@ namespace App\EventSubscriber;
 
 use App\Attribute\RequiresAi;
 use App\Entity\User;
+use App\Service\AI\AiKeyScope;
 use App\Service\AiAccess;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -21,7 +22,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * Service\AiAccess doesn't allow it for the user's restaurant — an owner
  * normally never gets here then (SubscriptionGate), but its reseller or
  * the super-admin "como" the owner does. Message in the admin locale
- * (AdminLocaleSubscriber has already set it).
+ * (AdminLocaleSubscriber has already set it). Allowed: the action's AI
+ * calls use that restaurant's keys, paid or free (AI\AiKeyScope).
  */
 final class AiAccessGate implements EventSubscriberInterface
 {
@@ -30,6 +32,7 @@ final class AiAccessGate implements EventSubscriberInterface
         private readonly Security $security,
         private readonly TranslatorInterface $translator,
         private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly AiKeyScope $keyScope,
     ) {
     }
 
@@ -42,7 +45,12 @@ final class AiAccessGate implements EventSubscriberInterface
 
         $user = $this->security->getUser();
         $restaurant = $user instanceof User ? $user->getRestaurant() : null;
-        if ($restaurant === null || $this->aiAccess->allows($restaurant, $attribute->feature)) {
+        if ($restaurant === null) {
+            return;
+        }
+        if ($this->aiAccess->allows($restaurant, $attribute->feature)) {
+            $this->keyScope->selectFor($restaurant);
+
             return;
         }
 
